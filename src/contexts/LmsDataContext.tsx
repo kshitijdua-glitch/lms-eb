@@ -41,7 +41,12 @@ interface LmsDataValue {
 }
 
 
-const LmsDataContext = createContext<LmsDataValue | null>(null);
+// Keep one context object for the lifetime of the page. When this module is
+// hot-reloaded in the preview, a fresh createContext() would no longer match
+// the provider that is already mounted and every consumer would throw.
+const CONTEXT_KEY = "__rupeeq_lms_data_context__";
+const contextHost = globalThis as unknown as Record<string, React.Context<LmsDataValue | null> | undefined>;
+const LmsDataContext = (contextHost[CONTEXT_KEY] ??= createContext<LmsDataValue | null>(null));
 
 const POLL_MS = 5000;
 
