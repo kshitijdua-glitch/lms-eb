@@ -64,7 +64,7 @@ export function LmsDataProvider({ children }: { children: React.ReactNode }) {
         existingObligations: obligations,
         foir,
         existingLoans: report.tradeLines
-          .filter(t => t.status === "active")
+          .filter(t => t.status === "active" && t.emi > 0)
           .map(t => ({
             id: t.id,
             bankName: t.lender,

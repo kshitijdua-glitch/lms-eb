@@ -13,9 +13,11 @@ import { Plus, Save, Settings, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { usePriorityConfig } from "@/contexts/PriorityConfigContext";
 import { calculatePriority } from "@/utils/priorityEngine";
-import { leads, defaultLeadSources } from "@/data/mockData";
+import { defaultLeadSources } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
 
 const PriorityRulesTab = () => {
+  const { leads } = useLmsData();
   const { config, updateConfig } = usePriorityConfig();
   const [localFactors, setLocalFactors] = useState(config.factors.map(f => ({ ...f })));
   const [hotThreshold, setHotThreshold] = useState(config.thresholds.hot);
@@ -248,7 +250,6 @@ const SystemConfigPage = () => {
                 <div><Label>Max Consecutive NC before Escalation</Label><Input type="number" value={maxNC} onChange={e => setMaxNC(e.target.value)} /></div>
                 <div><Label>Default Retry Interval (hours)</Label><Input type="number" defaultValue="4" /></div>
               </div>
-              <div className="text-xs text-muted-foreground">NC sub-type specific intervals can be configured per disposition in the Dispositions tab (coming soon).</div>
               <Button onClick={() => toast.success("Retry logic saved. Change logged.")}><Save className="h-4 w-4 mr-1" /> Save</Button>
             </CardContent>
           </Card>
@@ -262,7 +263,6 @@ const SystemConfigPage = () => {
                 <div><Label>Inactivity Alert (days)</Label><Input type="number" value={agingAlertDays} onChange={e => setAgingAlertDays(e.target.value)} /></div>
                 <div><Label>Lead Expiry Threshold (days)</Label><Input type="number" value={expiryDays} onChange={e => setExpiryDays(e.target.value)} /></div>
               </div>
-              <div className="text-xs text-muted-foreground">Per-product expiry thresholds can be configured in a future update.</div>
               <Button onClick={() => toast.success("Aging rules saved. Change logged.")}><Save className="h-4 w-4 mr-1" /> Save</Button>
             </CardContent>
           </Card>

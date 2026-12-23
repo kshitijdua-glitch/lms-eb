@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Upload, FileText, CheckCircle, XCircle, AlertTriangle, Download } from "lucide-react";
 import { toast } from "sonner";
 import { defaultLeadSources } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
+import { useRole } from "@/contexts/RoleContext";
+import { useAudit, buildActor } from "@/contexts/AuditContext";
+import { addBatch } from "@/lib/batchStore";
+import { buildCsv, downloadCsv } from "@/lib/csv";
+import { parseCsv, productFromText, REQUIRED_FIELDS, SAMPLE_CSV, suggestMapping, SYSTEM_FIELDS, validateRows, type ValidationResult } from "@/lib/leadFileParser";
 
 type Step = "upload" | "details" | "mapping" | "validation" | "done";
 
-const systemFields = ["Name", "Mobile", "Email", "City", "Pin Code", "State", "Product Type", "Monthly Income", "Employment Type", "Company Name", "Lead Source", "DOB", "PAN"];
-const sampleColumns = ["Full Name", "Phone Number", "Email Address", "Location", "Postal Code", "Product", "Salary", "Employer", "Source"];
+const systemFields = SYSTEM_FIELDS;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const productOptions = ["Personal Loan", "Home Loan", "Business Loan", "Credit Card", "Loan Against Property"];
 
 const stepLabels: Record<Exclude<Step, "done">, string> = {
@@ -31,30 +37,45 @@ const LeadUploadPage = () => {
   const [batchName, setBatchName] = useState("");
   const [batchSource, setBatchSource] = useState("");
   const [batchProduct, setBatchProduct] = useState("");
-  const [mappings, setMappings] = useState<Record<string, string>>({
-    "Full Name": "Name", "Phone Number": "Mobile", "Email Address": "Email",
-    "Location": "City", "Postal Code": "Pin Code", "Product": "Product Type",
-    "Salary": "Monthly Income", "Employer": "Company Name", "Source": "Lead Source",
-  });
+  const [mappings, setMappings] = useState<Record<string, string>>({});
+  const [headers, setHeaders] = useState<string[]>([]);
+  const [dataRows, setDataRows] = useState<string[][]>([]);
+  const [result, setResult] = useState<ValidationResult | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
-  const validationResult = { total: 250, valid: 238, invalid: 8, duplicates: 4 };
-  const invalidRows = [
-    { row: 12, field: "Mobile", reason: "Invalid phone format: 12345" },
-    { row: 45, field: "Monthly Income", reason: "Non-numeric value: 'NA'" },
-    { row: 78, field: "Email", reason: "Invalid email format" },
-    { row: 102, field: "Mobile", reason: "Missing required field" },
-    { row: 156, field: "Pin Code", reason: "Invalid PIN: 9999" },
-    { row: 189, field: "Monthly Income", reason: "Negative value: -5000" },
-    { row: 210, field: "Name", reason: "Empty field" },
-    { row: 233, field: "Mobile", reason: "Duplicate with row 12" },
-  ];
+  const { leads } = useLmsData();
+  const { role } = useRole();
+  const { logAudit } = useAudit();
+  const existingMobiles = useMemo(() => new Set(leads.map(l => l.mobile)), [leads]);
 
-  const handleUpload = () => {
-    const name = "RupeeQ_PL_GoogleAds_Dec18.csv";
-    setFileName(name);
-    setBatchName(name.replace(/\.\w+$/, ""));
+  const validationResult = {
+    total: result?.total ?? 0,
+    valid: result?.valid.length ?? 0,
+    invalid: (result?.rejected.length ?? 0) - (result?.duplicates ?? 0),
+    duplicates: result?.duplicates ?? 0,
+  };
+  const invalidRows = result?.rejected ?? [];
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (!/\.csv$/i.test(file.name)) { toast.error("Please choose a CSV file", { description: "Save your spreadsheet as CSV and upload it again." }); return; }
+    if (file.size > MAX_FILE_BYTES) { toast.error("This file is larger than 10 MB", { description: "Split it into smaller files and upload them one by one." }); return; }
+    const parsed = parseCsv(await file.text());
+    if (parsed.length < 2) { toast.error("No lead rows found", { description: "The file needs a header row followed by at least one lead." }); return; }
+    const [head, ...rest] = parsed;
+    setHeaders(head);
+    setDataRows(rest);
+    setMappings(suggestMapping(head));
+    setResult(null);
+    setFileName(file.name);
+    setBatchName(file.name.replace(/\.\w+$/, ""));
     setStep("details");
-    toast.info("File parsed — 250 rows detected.");
+    toast.success(`${file.name} read`, { description: `${rest.length} rows and ${head.length} columns found` });
+  };
+
+  const downloadSample = () => {
+    downloadCsv("RupeeQ_lead_upload_sample", SAMPLE_CSV);
+    toast.success("Sample file downloaded");
   };
 
   const handleDetailsNext = () => {
@@ -69,13 +90,45 @@ const LeadUploadPage = () => {
   };
 
   const handleValidate = () => {
+    const mapped = new Set(Object.values(mappings));
+    const missing = REQUIRED_FIELDS.filter(f => !mapped.has(f));
+    if (missing.length) { toast.error(`Map a column to ${missing.join(" and ")}`, { description: "These fields are required for every lead." }); return; }
+    const outcome = validateRows(headers, dataRows, mappings, productFromText(batchProduct) ?? "personal_loan", existingMobiles);
+    setResult(outcome);
     setStep("validation");
-    toast.info("Validation complete — review results below.");
+    toast.info("Validation complete", { description: `${outcome.valid.length} valid · ${outcome.rejected.length} rejected` });
   };
 
   const handleIngest = () => {
+    if (!result || result.valid.length === 0) { toast.error("There are no valid rows to add"); return; }
+    const actor = buildActor(role);
+    const batch = addBatch({
+      name: batchName.trim(),
+      fileName,
+      source: batchSource,
+      product: batchProduct,
+      uploadedBy: actor.actorName,
+      total: result.total,
+      valid: result.valid.length,
+      rejected: result.rejected.length,
+      rows: result.valid,
+    });
+    logAudit({ ...actor, action: "batch_upload", entityType: "batch", entityId: batch.id, entityLabel: batch.name, after: { file: fileName, rows: result.total, valid: result.valid.length, rejected: result.rejected.length, source: batchSource } });
     setStep("done");
-    toast.success(`${validationResult.valid} leads ingested. Batch "${batchName}" created — Awaiting Allocation.`);
+    toast.success(`${result.valid.length} leads added to batch "${batchName}"`, { description: "Awaiting allocation" });
+  };
+
+  const downloadRejected = () => {
+    if (!invalidRows.length) { toast.info("No rejected rows in this file"); return; }
+    downloadCsv(
+      `${batchName || "upload"}_rejected_rows`,
+      buildCsv([
+        { key: "row", label: "Row", value: (r: (typeof invalidRows)[number]) => r.row },
+        { key: "field", label: "Field", value: r => r.field },
+        { key: "reason", label: "Reason", value: r => r.reason },
+      ], invalidRows),
+    );
+    toast.success("Rejected rows downloaded");
   };
 
   const resetAll = () => {
@@ -84,6 +137,9 @@ const LeadUploadPage = () => {
     setBatchName("");
     setBatchSource("");
     setBatchProduct("");
+    setHeaders([]);
+    setDataRows([]);
+    setResult(null);
   };
 
   if (step === "done") {
@@ -91,13 +147,13 @@ const LeadUploadPage = () => {
       <div className="space-y-6">
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Lead Upload</h1>
-          <p className="text-muted-foreground text-sm">Upload CSV/XLSX files and validate before ingestion</p>
+          <p className="text-muted-foreground text-sm">Upload a CSV file, check it, and add the valid leads</p>
         </div>
         <Card>
           <CardContent className="p-12 text-center space-y-4">
             <CheckCircle className="h-16 w-16 text-green-600 mx-auto" />
             <h2 className="text-xl font-semibold">Upload Complete</h2>
-            <p className="text-muted-foreground">{validationResult.valid} leads ingested into batch "{batchName}"</p>
+            <p className="text-muted-foreground">{validationResult.valid} leads added to batch "{batchName}"</p>
             <p className="text-sm text-muted-foreground">Source: <Badge variant="outline">{batchSource}</Badge> · Product: <Badge variant="outline">{batchProduct}</Badge> · Status: <Badge>Awaiting Allocation</Badge></p>
             <div className="flex gap-2 justify-center">
               <Button onClick={resetAll}>Upload Another File</Button>
@@ -115,7 +171,7 @@ const LeadUploadPage = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Lead Upload</h1>
-        <p className="text-muted-foreground text-sm">Upload CSV/XLSX files (max 50MB) and validate before ingestion</p>
+        <p className="text-muted-foreground text-sm">Upload a CSV file, check it, and add the valid leads</p>
       </div>
 
       <div className="flex gap-4 text-sm">
@@ -133,20 +189,21 @@ const LeadUploadPage = () => {
 
       {step === "upload" && (
         <Card>
-          <CardHeader><CardTitle className="text-base">Upload File (CSV / XLSX)</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Upload file (CSV)</CardTitle></CardHeader>
           <CardContent>
             <div className="border-2 border-dashed border-border rounded-lg p-12 text-center">
               <Upload className="h-10 w-10 text-muted-foreground mx-auto mb-4" />
-              <p className="text-sm text-muted-foreground mb-2">Select a CSV or XLSX file to upload</p>
+              <p className="text-sm text-muted-foreground mb-2">Choose a CSV file with one lead per row</p>
               <div className="flex gap-2 justify-center mt-2">
-                <Button onClick={handleUpload}>
+                <input ref={fileInput} type="file" accept=".csv,text/csv" className="hidden" aria-label="Lead file" onChange={e => { void handleFile(e.target.files?.[0]); e.target.value = ""; }} />
+                <Button onClick={() => fileInput.current?.click()}>
                   <FileText className="h-4 w-4 mr-1" /> Browse Files
                 </Button>
-                <Button variant="outline" onClick={() => toast.success("Sample CSV downloaded — sample_leads_template.csv")}>
+                <Button variant="outline" onClick={downloadSample}>
                   <Download className="h-4 w-4 mr-1" /> Download Sample CSV
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground mt-3">Max file size: 50MB. Required: Name, Mobile, Product Type</p>
+              <p className="text-xs text-muted-foreground mt-3">Maximum file size 10 MB. Required columns: Name and Mobile.</p>
             </div>
           </CardContent>
         </Card>
@@ -207,7 +264,7 @@ const LeadUploadPage = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sampleColumns.map(col => (
+                {headers.map(col => (
                   <TableRow key={col}>
                     <TableCell className="font-medium">{col}</TableCell>
                     <TableCell>
@@ -221,7 +278,7 @@ const LeadUploadPage = () => {
                     </TableCell>
                     <TableCell>
                       {mappings[col] && mappings[col] !== "__skip" ? (
-                        <Badge className="text-[10px] bg-green-100 text-green-700">Mapped</Badge>
+                        <Badge variant="success" className="text-[10px]">Mapped</Badge>
                       ) : (
                         <Badge variant="outline" className="text-[10px]">Unmapped</Badge>
                       )}
@@ -292,9 +349,9 @@ const LeadUploadPage = () => {
 
           <div className="flex gap-2">
             <Button onClick={handleIngest}>
-              <CheckCircle className="h-4 w-4 mr-1" /> Ingest {validationResult.valid} Valid Rows
+              <CheckCircle className="h-4 w-4 mr-1" /> Add {validationResult.valid} valid leads
             </Button>
-            <Button variant="outline" onClick={() => toast.success("Rejected rows CSV downloaded")}>
+            <Button variant="outline" onClick={downloadRejected}>
               <Download className="h-4 w-4 mr-1" /> Download Rejected Rows
             </Button>
             <Button variant="ghost" onClick={resetAll}>Cancel Upload</Button>

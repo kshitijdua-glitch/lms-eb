@@ -1,5 +1,6 @@
 import { Lead, Agent, Team, LendingPartner, DispositionConfig, Notification, type DispositionType, type LeadStage, type ProductType, type EmploymentType, type Priority, type STBStatus } from "@/types/lms";
 import { calculatePriority, defaultPriorityConfig } from "@/utils/priorityEngine";
+import { buildCreditReport } from "@/services/experianSandbox";
 
 // Teams
 export const teams: Team[] = [
@@ -192,6 +193,26 @@ const followUpNotes = [
   "Callback as requested, evening slot",
 ];
 const roundTo = (n: number, step: number) => Math.max(step, Math.round(n / step) * step);
+const notConnectedDispositions: DispositionType[] = ["number_busy", "no_response", "switched_off"];
+const stageDispositions: Record<LeadStage, DispositionType[]> = {
+  new: ["no_response"],
+  contacted: ["callback_requested", "warm_follow_up", "number_busy", "cold_follow_up", "no_response", "switched_off"],
+  interested: ["hot_follow_up", "document_follow_up", "warm_follow_up", "income_proof_not_ready", "pan_not_available"],
+  bank_selected: ["stb_qualified", "document_follow_up", "hot_follow_up"],
+  stb_submitted: ["stb_qualified"],
+  approved: ["stb_qualified"],
+  declined: ["stb_qualified"],
+  disbursed: ["stb_qualified"],
+  closed_lost: ["already_has_loan", "does_not_need"],
+};
+const earlierConnectedDispositions: DispositionType[] = ["warm_follow_up", "callback_requested", "document_follow_up", "hot_follow_up"];
+const loanBook: { type: string; months: [number, number]; lenders: string[] }[] = [
+  { type: "Personal Loan", months: [8, 48], lenders: ["HDFC Bank", "ICICI Bank", "Bajaj Finance", "IDFC FIRST Bank", "Axis Bank"] },
+  { type: "Two-Wheeler Loan", months: [6, 30], lenders: ["Bajaj Finance", "HDFC Bank", "IDFC FIRST Bank"] },
+  { type: "Car Loan", months: [12, 60], lenders: ["State Bank of India", "HDFC Bank", "Axis Bank", "Kotak Mahindra Bank"] },
+  { type: "Consumer Durable Loan", months: [3, 12], lenders: ["Bajaj Finance", "IDFC FIRST Bank"] },
+  { type: "Home Loan", months: [60, 200], lenders: ["State Bank of India", "HDFC Bank", "ICICI Bank"] },
+];
 const newDispositions: DispositionType[] = ["hot_follow_up","warm_follow_up","cold_follow_up","document_follow_up","callback_requested","number_busy","no_response","switched_off","already_has_loan","does_not_need","stb_qualified","pan_not_available","income_proof_not_ready"];
 
 function generatePAN(surname: string) {
@@ -211,7 +232,14 @@ function generateLeads(): Lead[] {
     // Every 3rd lead is a "prime" profile: high bureau score, low FOIR and
     // strong income so it passes every active partner's BRE thresholds —
     // guarantees eligible leads exist in every agent/team for demos.
-    const isPrime = i % 3 === 0;
+    const stageForProfile = stages[i % stages.length];
+    // Leads that reached a lender passed eligibility, declined ones did not,
+    // and early-stage leads are an even mix.
+    const isPrime = ["bank_selected", "stb_submitted", "approved", "disbursed"].includes(stageForProfile)
+      ? true
+      : stageForProfile === "declined"
+        ? false
+        : Math.floor(i / stages.length) % 2 === 0;
     const nameParts = name.split(" ");
     const firstName = nameParts[0];
     const surname = nameParts[nameParts.length - 1];
@@ -222,7 +250,9 @@ function generateLeads(): Lead[] {
         ? randomFrom(selfEmployedProfiles)
         : `${surname} ${randomFrom(businessSuffixes)}`;
     const income = roundTo(isPrime ? randomInt(60000, 180000) : randomInt(18000, 160000), 500);
-    const obligations = Math.floor((isPrime ? randomInt(0, Math.round(income * 0.3)) : randomInt(0, Math.round(income * 0.4))) / 100) * 100;
+    const rawObligations = Math.floor((isPrime ? randomInt(0, Math.round(income * 0.3)) : randomInt(0, Math.round(income * 0.55))) / 100) * 100;
+    // Below ₹2,000 a month there is no meaningful running loan.
+    const obligations = rawObligations < 2000 ? 0 : rawObligations;
     const productType = randomFrom(products);
     const loanAmount = productType === "home_loan" || productType === "loan_against_property"
       ? roundTo(income * randomInt(40, 70), 100000)
@@ -234,32 +264,45 @@ function generateLeads(): Lead[] {
     const foir = Math.round((obligations / income) * 100);
     // Round-robin across every stage so each module shows all statuses.
     const stage = stages[i % stages.length];
-    const disp = newDispositions[i % newDispositions.length];
+    const stageDisps = stageDispositions[stage];
+    const disp = stageDisps[Math.floor(i / stages.length) % stageDisps.length];
     const agentIdx = (i % agents.length) + 1;
     const agent = agents[agentIdx - 1];
     const teamId = agent.teamId;
     const mobile = `${randomFrom(mobilePrefixes)}${randomInt(10000000, 99999999)}`;
     const pan = generatePAN(surname);
-    const allocDays = randomInt(1, 60);
+    // Fresh leads were allocated in the last two days; a few older ones are about to expire.
+    const allocDays = stage === "new" ? randomInt(0, 2) : i % 7 === 3 && ["contacted", "interested"].includes(stage) ? randomInt(87, 89) : randomInt(3, 60);
     const lastActivityDays = randomInt(0, Math.min(allocDays, 14));
-    const creditScore = isPrime ? randomInt(740, 830) : randomInt(550, 850);
+    const creditScore = isPrime ? randomInt(740, 830) : randomInt(560, 715);
     const city = randomFrom(cities);
     const source = randomFrom(leadSources);
 
 
-    const callLogs = Array.from({ length: randomInt(1, 5) }, (_, ci) => {
-      const connected = rand() > 0.3;
+    // New leads have not been dialled yet. For the rest, calls run oldest to
+    // newest and the latest call carries the lead's current disposition.
+    const callCount = stage === "new" ? 0 : randomInt(1, 5);
+    const callDays = Array.from({ length: callCount }, () => randomInt(0, allocDays)).sort((x, y) => y - x);
+    const callLogs = callDays.map((day, ci) => {
+      const isLatest = ci === callCount - 1;
+      const callDisp: DispositionType = isLatest
+        ? disp
+        : rand() > 0.45
+          ? notConnectedDispositions[(i + ci) % notConnectedDispositions.length]
+          : earlierConnectedDispositions[(i + ci) % earlierConnectedDispositions.length];
+      const connected = !notConnectedDispositions.includes(callDisp);
+      const needsFollowUp = !["already_has_loan", "does_not_need", "stb_qualified"].includes(callDisp);
       return {
-      id: `call-${i}-${ci}`,
-      timestamp: daysAgo(randomInt(0, allocDays)),
-      outcome: (connected ? "connected" : "not_connected") as "connected" | "not_connected",
-      duration: connected ? randomInt(45, 540) : 0,
-      disposition: disp,
-      notes: connected ? connectedCallNotes[(i + ci * 5) % connectedCallNotes.length] : notConnectedCallNotes[(i + ci) % notConnectedCallNotes.length],
-      agentId: `agent-${agentIdx}`,
-      agentName: agents[agentIdx - 1].name,
-      nextAction: (["follow_up", "stb", "close", "none"] as const)[ci % 4],
-      followUpDate: ci % 4 === 0 ? daysAgo(-randomInt(1, 7)) : null,
+        id: `call-${i}-${ci}`,
+        timestamp: daysAgo(day),
+        outcome: (connected ? "connected" : "not_connected") as "connected" | "not_connected",
+        duration: connected ? randomInt(45, 540) : 0,
+        disposition: callDisp,
+        notes: connected ? connectedCallNotes[(i + ci * 5) % connectedCallNotes.length] : notConnectedCallNotes[(i + ci) % notConnectedCallNotes.length],
+        agentId: `agent-${agentIdx}`,
+        agentName: agents[agentIdx - 1].name,
+        nextAction: (callDisp === "stb_qualified" ? "stb" : needsFollowUp ? "follow_up" : "close") as "follow_up" | "stb" | "close" | "none",
+        followUpDate: needsFollowUp ? daysAgo(day - randomInt(1, 3)) : null,
       };
     });
 
@@ -284,7 +327,10 @@ function generateLeads(): Lead[] {
               { offset: -(5 + (i % 6)), status: "completed" },
             ];
 
-    const followUps = followUpPlans.map((plan, fi) => {
+    // Finished journeys have no open follow-ups left.
+    const journeyOver = ["closed_lost", "declined", "disbursed"].includes(stage);
+    const followUps = (stage === "new" ? [] : followUpPlans).map((rawPlan, fi) => {
+      const plan = journeyOver ? { offset: -(2 + fi * 3 + (i % 4)), status: "completed" as const } : rawPlan;
       const when = new Date();
       when.setDate(when.getDate() + plan.offset);
       when.setHours(plan.offset === 0 ? Math.min(23, new Date().getHours() + 1) : 11, 0, 0, 0);
@@ -300,27 +346,40 @@ function generateLeads(): Lead[] {
 
 
 
-    const existingLoans = Array.from({ length: randomInt(0, 3) }, (_, li) => ({
-      id: `loan-${i}-${li}`,
-      bankName: randomFrom(["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "IDFC FIRST Bank", "Bajaj Finance"]),
-      loanType: randomFrom(["Personal Loan", "Home Loan", "Car Loan", "Credit Card"]),
-      outstandingAmount: roundTo(randomInt(50000, 2000000), 1000),
-      emi: roundTo(randomInt(3000, 50000), 50),
-      tenure: randomInt(6, 60),
-    }));
+    // Running loans always add up to the monthly obligation shown on the profile.
+    const loanCount = obligations === 0 ? 0 : obligations < 12000 ? 1 : randomInt(1, 3);
+    const emiShares = loanCount === 3 ? [0.5, 0.3, 0.2] : loanCount === 2 ? [0.65, 0.35] : [1];
+    let emiLeft = obligations;
+    const existingLoans = Array.from({ length: loanCount }, (_, li) => {
+      const emi = li === loanCount - 1 ? emiLeft : Math.round((obligations * emiShares[li]) / 100) * 100;
+      emiLeft -= emi;
+      const book = emi >= 18000 ? loanBook[li === 0 ? 4 : 2] : emi >= 7000 ? loanBook[(i + li) % 3 === 0 ? 2 : 0] : loanBook[[1, 3, 0][(i + li) % 3]];
+      const tenure = randomInt(book.months[0], book.months[1]);
+      return {
+        id: `loan-${i}-${li}`,
+        bankName: randomFrom(book.lenders),
+        loanType: book.type,
+        outstandingAmount: roundTo(emi * tenure * 0.82, 1000),
+        emi,
+        tenure,
+      };
+    });
 
+    const activePartners = lendingPartners.filter(lp => lp.status === "active");
+    const offering = activePartners.filter(lp => lp.products.includes(productType));
+    const partnersForProduct = offering.length ? offering : activePartners;
     const selectedBanks = ["bank_selected", "stb_submitted", "approved", "disbursed"].includes(stage)
-      ? lendingPartners.filter(lp => lp.status === "active").slice(0, randomInt(1, 3)).map(lp => ({
+      ? partnersForProduct.slice(0, randomInt(1, 2)).map(lp => ({
           partnerId: lp.id,
           partnerName: lp.name,
-          productType: randomFrom(lp.products),
+          productType,
           selectedAt: daysAgo(randomInt(1, 20)),
           selectedBy: `agent-${agentIdx}`,
         }))
       : [];
 
     const submissionStages = ["stb_submitted", "approved", "disbursed", "declined"];
-    const partner = lendingPartners[i % lendingPartners.length];
+    const partner = partnersForProduct[i % partnersForProduct.length];
     const submittedDays = randomInt(1, 15);
     const sanction = roundTo(Math.min(loanAmount, randomInt(100000, 1500000)), 10000);
     // Leads sitting in stb_submitted alternate between "submitted" and "under_review"
@@ -384,7 +443,7 @@ function generateLeads(): Lead[] {
       mobile,
       email: `${firstName.toLowerCase()}${i % 3 === 0 ? "" : "."}${surname.toLowerCase()}${i % 4 === 0 ? "" : randomInt(71, 99)}@${randomFrom(emailDomains)}`,
       pan: maskPan(pan),
-      dob: `${1970 + randomInt(0, 35)}-${String(randomInt(1, 12)).padStart(2, "0")}-${String(randomInt(1, 28)).padStart(2, "0")}`,
+      dob: `${1968 + randomInt(0, 32)}-${String(randomInt(1, 12)).padStart(2, "0")}-${String(randomInt(1, 28)).padStart(2, "0")}`,
       city,
       state: cityData[city].state,
       pinCode: randomFrom(cityData[city].pins),
@@ -411,25 +470,45 @@ function generateLeads(): Lead[] {
       followUps,
       notes: leadNotes,
       createdAt: daysAgo(allocDays + randomInt(0, 10)),
-      lastActivityAt: daysAgo(lastActivityDays),
+      lastActivityAt: callDays.length ? daysAgo(callDays[callDays.length - 1]) : daysAgo(allocDays),
       allocatedAt: daysAgo(allocDays),
       consentStatus: submissionStages.includes(stage)
         ? "received"
         : stage === "bank_selected" || stage === "interested"
           ? (i % 3 === 0 ? "sent" : "received")
           : "not_sent",
-      retryCount: ["number_busy", "no_response", "switched_off"].includes(disp) ? randomInt(1, 6) : 0,
+      retryCount: stage !== "new" && notConnectedDispositions.includes(disp) ? randomInt(1, 5) : 0,
       expiresAt: daysAgo(-(90 - allocDays)),
     };
   });
 }
 
-const rawLeads = generateLeads();
+// Every lead that reached bank selection already has its bureau report on file.
+const bureauStages: LeadStage[] = ["bank_selected", "stb_submitted", "approved", "declined", "disbursed"];
+const rawLeads = generateLeads().map((lead, i) => {
+  if (!bureauStages.includes(lead.stage) && !(lead.stage === "interested" && i % 2 === 0)) return lead;
+  const agent = agents.find(a => a.id === lead.assignedAgentId);
+  const firstSubmission = lead.stbSubmissions[0]?.submittedAt;
+  const pulledAt = firstSubmission
+    ? new Date(new Date(firstSubmission).getTime() - 86400000).toISOString()
+    : lead.lastActivityAt;
+  return {
+    ...lead,
+    creditReport: buildCreditReport({ lead, pulledBy: agent?.name ?? "System", pulledByRole: "agent", pulledAt }),
+  };
+});
 // Apply priority engine to all leads
 export const leads: Lead[] = rawLeads.map(lead => ({
   ...lead,
   priority: calculatePriority(lead, defaultPriorityConfig),
 }));
+
+// Staff screens show each agent's real book: assigned leads and disbursed cases.
+agents.forEach(agent => {
+  const book = leads.filter(l => l.assignedAgentId === agent.id);
+  agent.leadsAssigned = book.length;
+  agent.leadsConverted = book.filter(l => l.stage === "disbursed").length;
+});
 
 export const getLeadsForAgent = (agentId: string) => leads.filter(l => l.assignedAgentId === agentId);
 export const getLeadsForTeam = (teamId: string) => leads.filter(l => l.assignedTeamId === teamId);

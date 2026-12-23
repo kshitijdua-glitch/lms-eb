@@ -246,7 +246,7 @@ const LeadAllocationPage = () => {
                     >
                       <div className="min-w-0">
                         <div className="text-sm font-medium">{b.batchName}</div>
-                        <div className="text-xs text-muted-foreground">{b.source} · {b.product} · {b.uploadDate}</div>
+                        <div className="text-xs text-muted-foreground">{b.source} · {b.product} · {formatDate(b.uploadDate)}</div>
                       </div>
                       <div className="text-right shrink-0">
                         <div className="text-sm font-semibold tabular-nums">{b.count}</div>

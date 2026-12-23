@@ -1,4 +1,6 @@
-import { leads, agents, teams, getDispositionLabel, getProductLabel } from "@/data/mockData";
+import { agents as allAgents, teams as allTeams, getDispositionLabel, getProductLabel } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
+import { RescheduleFollowUpDialog, type RescheduleTarget } from "@/components/RescheduleFollowUpDialog";
 import { formatDateTime, followUpTypeLabel } from "@/lib/format";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,6 +28,13 @@ type GFUItem = {
 type Tab = FollowUpBucket | "escalated";
 
 const GroupFollowUpsPage = () => {
+  // A manager works only with the agents and leads of their own group.
+  const { leads: orgLeads, updateLead } = useLmsData();
+  const { currentTeamId } = useRole();
+  const leads = useMemo(() => orgLeads.filter(l => l.assignedTeamId === currentTeamId), [orgLeads, currentTeamId]);
+  const agents = useMemo(() => allAgents.filter(a => a.teamId === currentTeamId), [currentTeamId]);
+  const teams = useMemo(() => allTeams.filter(t => t.id === currentTeamId), [currentTeamId]);
+  const [rescheduling, setRescheduling] = useState<RescheduleTarget | null>(null);
   const navigate = useNavigate();
   const { role } = useRole();
   const { logAudit } = useAudit();
@@ -47,7 +56,7 @@ const GroupFollowUpsPage = () => {
       if (agentFilter !== "all" && f.assignedAgentId !== agentFilter) return false;
       return true;
     });
-  }, [priorityFilter, agentFilter]);
+  }, [leads, priorityFilter, agentFilter]);
 
   const buckets = useMemo(() => {
     const out: Record<Tab, GFUItem[]> = { overdue: [], today: [], upcoming: [], completed: [], escalated: [] };
@@ -70,9 +79,15 @@ const GroupFollowUpsPage = () => {
     toast.info(`Open lead to reassign — ${f.leadName}`);
     navigate(`/leads/${f.leadId}`);
   };
-  const handleReschedule = (f: GFUItem) => {
-    logAudit({ ...actor, action: "reschedule_follow_up", entityType: "follow_up", entityId: f.id, entityLabel: f.leadName });
-    navigate(`/leads/${f.leadId}`);
+  const handleReschedule = (f: GFUItem) => setRescheduling({ id: f.id, leadId: f.leadId, leadName: f.leadName, scheduledAt: f.scheduledAt });
+
+  const confirmReschedule = (t: RescheduleTarget, scheduledAt: string) => {
+    updateLead(t.leadId, current => ({
+      followUps: current.followUps.map(fu => (fu.id === t.id ? { ...fu, scheduledAt, status: "pending" as const } : fu)),
+    }));
+    logAudit({ ...actor, action: "reschedule_follow_up", entityType: "follow_up", entityId: t.id, entityLabel: t.leadName, before: { scheduledAt: t.scheduledAt }, after: { scheduledAt } });
+    toast.success(`Follow-up moved to ${formatDateTime(scheduledAt)}`);
+    setRescheduling(null);
   };
 
   const columns: ColumnDef<GFUItem>[] = [
@@ -176,6 +191,7 @@ const GroupFollowUpsPage = () => {
           </TabsContent>
         ))}
       </Tabs>
+      <RescheduleFollowUpDialog target={rescheduling} onClose={() => setRescheduling(null)} onConfirm={confirmReschedule} />
     </div>
   );
 };

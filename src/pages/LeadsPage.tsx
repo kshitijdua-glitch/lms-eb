@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
 import { formatDate, leadCode } from "@/lib/format";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { leads, getLeadsForAgent, getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
+import { getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
 import { useRole } from "@/contexts/RoleContext";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +33,7 @@ function agingColor(days: number) {
 }
 
 const LeadsPage = () => {
+  const { leads } = useLmsData();
   const { role } = useRole();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -51,7 +53,7 @@ const LeadsPage = () => {
   const [newLeadLoanAmt, setNewLeadLoanAmt] = useState("");
   const [newLeadNotes, setNewLeadNotes] = useState("");
 
-  const allLeads = role === "agent" ? getLeadsForAgent("agent-1") : leads;
+  const allLeads = role === "agent" ? leads.filter(l => l.assignedAgentId === "agent-1") : leads;
 
   const today = new Date().toISOString().split("T")[0];
   const workedToday = allLeads.filter(l => l.lastActivityAt.split("T")[0] === today).length;
@@ -112,7 +114,7 @@ const LeadsPage = () => {
     ...(role !== "agent" ? [{ id: "source", label: "Source", render: (lead: Lead) => <span className="text-xs text-muted-foreground">{lead.leadSource}</span> } as ColumnDef<Lead>] : []),
     { id: "product", label: "Product", render: (lead) => <Badge variant="outline" className="text-xs font-normal">{getProductLabel(lead.productType)}</Badge> },
     { id: "stage", label: "Stage", render: (lead) => <Badge variant={stageBadgeVariant(lead.stage) as any} className="text-xs font-normal">{getStageLabel(lead.stage)}</Badge> },
-    { id: "disposition", label: "Last Disposition", render: (lead) => <span className="text-sm">{getDispositionLabel(lead.disposition)}</span> },
+    { id: "disposition", label: "Last Disposition", render: (lead) => <span className="text-sm">{lead.callLogs.length ? getDispositionLabel(lead.disposition) : "—"}</span> },
     { id: "followUp", label: "Follow-Up", render: (lead) => {
       const hasMissed = lead.followUps.some(f => f.status === "missed");
       const nextFU = lead.followUps.find(f => f.status === "pending");

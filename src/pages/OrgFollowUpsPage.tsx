@@ -1,4 +1,5 @@
-import { leads, agents, teams, getDispositionLabel, getProductLabel } from "@/data/mockData";
+import { agents, teams, getDispositionLabel, getProductLabel } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
 import { formatDateTime, followUpTypeLabel } from "@/lib/format";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,6 +31,7 @@ function getFollowUpStatus(scheduledAt: string, status: string) {
 }
 
 const OrgFollowUpsPage = () => {
+  const { leads } = useLmsData();
   const navigate = useNavigate();
   const [managerFilter, setManagerFilter] = useState("all");
   const [agentFilter, setAgentFilter] = useState("all");
@@ -63,7 +65,7 @@ const OrgFollowUpsPage = () => {
       const order: Record<string, number> = { "Overdue": 0, "Due Now": 1, "Upcoming": 2 };
       return (order[getFollowUpStatus(a.scheduledAt, a.status).label] ?? 3) - (order[getFollowUpStatus(b.scheduledAt, b.status).label] ?? 3);
     });
-  }, [priorityFilter, agentFilter, managerFilter]);
+  }, [leads, priorityFilter, agentFilter, managerFilter]);
 
   const overdue = allFollowUps.filter(f => getFollowUpStatus(f.scheduledAt, f.status).label === "Overdue");
   const getManagerForTeam = (teamId: string) => managers.find(m => m.teams.includes(teamId))?.name || "—";

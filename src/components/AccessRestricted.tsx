@@ -38,7 +38,7 @@ export function AccessRestricted() {
             </div>
           </div>
           <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-            <RefreshCw className="h-3 w-3" /> Use the role switcher in the sidebar to switch into an allowed role.
+            <RefreshCw className="h-3 w-3" /> Contact your administrator if you need access to this page.
           </p>
           <div className="flex gap-2 justify-center pt-1">
             <Button variant="outline" onClick={() => navigate(-1)}>

@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { ArrowRight, Cable, Download, History, UserCog } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -42,7 +43,7 @@ export const SubmissionHistoryPanel = ({ submission, leadName, dense }: Props) =
 
   const handleDownload = () => {
     const columns: CsvColumn<STBStatusEvent>[] = [
-      { key: "at", label: "Timestamp", value: e => new Date(e.at).toLocaleString("en-IN") },
+      { key: "at", label: "Timestamp", value: e => formatDateTime(e.at) },
       { key: "from", label: "From status", value: e => (e.previousStatus ? STB_STATUS_LABELS[e.previousStatus] : "") },
       { key: "to", label: "To status", value: e => STB_STATUS_LABELS[e.status] },
       { key: "actor", label: "Recorded by", value: e => e.actorName ?? "System" },
@@ -112,7 +113,7 @@ export const SubmissionHistoryPanel = ({ submission, leadName, dense }: Props) =
                     </Badge>
                   </div>
                   <div className="mt-1 text-[11px] text-muted-foreground">
-                    {new Date(e.at).toLocaleString("en-IN")}
+                    {formatDateTime(e.at)}
                     {e.actorName ? ` · ${e.actorName}` : " · System"}
                     {e.actorRole ? ` (${e.actorRole.replace("_", " ")})` : ""}
                   </div>

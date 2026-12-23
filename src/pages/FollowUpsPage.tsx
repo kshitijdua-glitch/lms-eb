@@ -1,4 +1,7 @@
-import { leads, getLeadsForAgent, getDispositionLabel, getProductLabel } from "@/data/mockData";
+import { getDispositionLabel, getProductLabel } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
+import { RescheduleFollowUpDialog, type RescheduleTarget } from "@/components/RescheduleFollowUpDialog";
+import { formatDateTime } from "@/lib/format";
 import { followUpTypeLabel } from "@/lib/format";
 import { useRole } from "@/contexts/RoleContext";
 import { useNavigate } from "react-router-dom";
@@ -30,6 +33,8 @@ const PRIORITY_TONE: Record<string, { icon: typeof Flame; cls: string; label: st
 };
 
 const FollowUpsPage = () => {
+  const { leads, updateLead } = useLmsData();
+  const [rescheduling, setRescheduling] = useState<RescheduleTarget | null>(null);
   const { role } = useRole();
   const navigate = useNavigate();
   const { logAudit } = useAudit();
@@ -40,7 +45,7 @@ const FollowUpsPage = () => {
   const [tab, setTab] = useState<Bucket>("overdue");
   
 
-  const allLeads = role === "agent" ? getLeadsForAgent("agent-1") : leads;
+  const allLeads = role === "agent" ? leads.filter(l => l.assignedAgentId === "agent-1") : leads;
 
   const allFollowUps: FUItem[] = useMemo(() => {
     return allLeads.flatMap(l =>
@@ -69,10 +74,15 @@ const FollowUpsPage = () => {
     return out;
   }, [allFollowUps]);
 
-  const handleReschedule = (f: FUItem) => {
-    logAudit({ ...actor, action: "reschedule_follow_up", entityType: "follow_up", entityId: f.id, entityLabel: f.leadName, before: { scheduledAt: f.scheduledAt } });
-    toast.info(`Rescheduling for ${f.leadName} — open lead detail to set new time.`);
-    navigate(`/leads/${f.leadId}`);
+  const handleReschedule = (f: FUItem) => setRescheduling({ id: f.id, leadId: f.leadId, leadName: f.leadName, scheduledAt: f.scheduledAt });
+
+  const confirmReschedule = (t: RescheduleTarget, scheduledAt: string) => {
+    updateLead(t.leadId, current => ({
+      followUps: current.followUps.map(fu => (fu.id === t.id ? { ...fu, scheduledAt, status: "pending" as const } : fu)),
+    }));
+    logAudit({ ...actor, action: "reschedule_follow_up", entityType: "follow_up", entityId: t.id, entityLabel: t.leadName, before: { scheduledAt: t.scheduledAt }, after: { scheduledAt } });
+    toast.success(`Follow-up moved to ${formatDateTime(scheduledAt)}`);
+    setRescheduling(null);
   };
 
   const handleContact = (f: FUItem) => {
@@ -213,6 +223,7 @@ const FollowUpsPage = () => {
           </TabsContent>
         ))}
       </Tabs>
+      <RescheduleFollowUpDialog target={rescheduling} onClose={() => setRescheduling(null)} onConfirm={confirmReschedule} />
     </div>
   );
 };

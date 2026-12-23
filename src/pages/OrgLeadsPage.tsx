@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
 import { formatDate, leadCode } from "@/lib/format";
 import { useNavigate } from "react-router-dom";
-import { leads, agents, teams, getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
+import { agents, teams, getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ function stageBadgeVariant(stage: string) {
 }
 
 const OrgLeadsPage = () => {
+  const { leads, updateLeads } = useLmsData();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [managerFilter, setManagerFilter] = useState("all");
@@ -75,7 +77,7 @@ const OrgLeadsPage = () => {
       if (followUpFilter === "has_missed" && !l.followUps.some(f => f.status === "missed")) return false;
       return true;
     });
-  }, [search, managerFilter, agentFilter, stageFilter, productFilter, sourceFilter, followUpFilter]);
+  }, [leads, search, managerFilter, agentFilter, stageFilter, productFilter, sourceFilter, followUpFilter]);
 
   const toggleSelect = (id: string) => {
     const next = new Set(selectedIds);
@@ -90,7 +92,9 @@ const OrgLeadsPage = () => {
 
   const handleBulkReassign = () => {
     if (!reassignAgent) { toast.error("Select target agent"); return; }
-    toast.success(`${selectedIds.size} leads reassigned to ${agents.find(a => a.id === reassignAgent)?.name}`);
+    const targetAgent = agents.find(a => a.id === reassignAgent);
+    if (targetAgent) updateLeads([...selectedIds], { assignedAgentId: targetAgent.id, assignedTeamId: targetAgent.teamId });
+    toast.success(`${selectedIds.size} leads reassigned to ${targetAgent?.name}`);
     setShowReassign(false); setSelectedIds(new Set());
     setReassignManager(""); setReassignAgent(""); setReassignReason("");
   };
@@ -112,7 +116,7 @@ const OrgLeadsPage = () => {
     { id: "source", label: "Source", render: (lead) => <span className="text-xs text-muted-foreground">{lead.leadSource}</span> },
     { id: "product", label: "Product", render: (lead) => <Badge variant="outline" className="text-xs">{getProductLabel(lead.productType)}</Badge> },
     { id: "stage", label: "Stage", render: (lead) => <Badge variant={stageBadgeVariant(lead.stage)} className="text-xs">{getStageLabel(lead.stage)}</Badge> },
-    { id: "disposition", label: "Disposition", render: (lead) => <span className="text-sm">{getDispositionLabel(lead.disposition)}</span> },
+    { id: "disposition", label: "Disposition", render: (lead) => <span className="text-sm">{lead.callLogs.length ? getDispositionLabel(lead.disposition) : "—"}</span> },
     { id: "followUp", label: "Follow-Up", render: (lead) => {
       const hasMissed = lead.followUps.some(f => f.status === "missed");
       const nextFU = lead.followUps.find(f => f.status === "pending");

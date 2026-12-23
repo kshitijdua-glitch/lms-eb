@@ -22,10 +22,10 @@ const seed: AuditEntry[] = [
     actorRole: "agent",
     action: "log_call",
     entityType: "lead",
-    entityId: "lead-1",
-    entityLabel: "Rajesh Khanna",
+    entityId: "lead-11",
+    entityLabel: "Dinesh Thakur",
     after: { outcome: "connected", disposition: "warm_follow_up" },
-    notes: "Customer interested in PL ₹5L",
+    notes: "Customer asked for a callback after salary credit",
   },
   {
     id: "audit-seed-2",
@@ -37,8 +37,8 @@ const seed: AuditEntry[] = [
     entityType: "lead",
     entityId: "lead-9",
     entityLabel: "Arjun Rao",
-    before: { agentId: "agent-3", agentName: "Sneha Gupta" },
-    after: { agentId: "agent-1", agentName: "Amit Verma" },
+    before: { agentName: "Rahul Jain" },
+    after: { agentName: "Priya Sharma" },
     reason: "Workload balancing",
   },
 ];
@@ -47,7 +47,7 @@ export function AuditProvider({ children }: { children: ReactNode }) {
   const [entries, setEntries] = useState<AuditEntry[]>(() => {
     if (typeof window === "undefined") return seed;
     try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) return JSON.parse(raw) as AuditEntry[];
     } catch {
       /* ignore parse errors */
@@ -57,7 +57,7 @@ export function AuditProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
     } catch {
       /* quota or serialization errors are non-fatal */
     }
@@ -87,10 +87,10 @@ export function useAudit() {
 }
 
 /** Build a friendly actor object from current role context. */
-export function buildActor(role: UserRole, agentId: string, name?: string) {
+export function buildActor(role: UserRole, agentId?: string, name?: string) {
   return {
-    actorId: agentId,
-    actorName: name ?? (role === "agent" ? "Amit Verma" : role === "manager" ? "Vikram Mehta" : role === "cluster_head" ? "CH Admin" : "Data Admin"),
+    actorId: role === "agent" ? "agent-1" : role === "manager" ? "mgr-1" : role === "cluster_head" ? "ch-1" : agentId ?? "admin-1",
+    actorName: name ?? (role === "agent" ? "Amit Verma" : role === "manager" ? "Vikram Mehta" : role === "cluster_head" ? "Rohit Kapoor" : "Priya Shah"),
     actorRole: role,
   };
 }

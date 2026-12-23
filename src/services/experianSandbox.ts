@@ -55,7 +55,7 @@ const LENDERS = ["HDFC Bank", "ICICI Bank", "State Bank of India", "Axis Bank", 
 const ACCOUNT_TYPES = ["Personal Loan", "Auto Loan", "Credit Card", "Consumer Durable Loan", "Home Loan"];
 
 export interface BureauPullInput {
-  lead: Pick<Lead, "id" | "name" | "pan" | "mobile" | "dob" | "monthlyIncome" | "creditScore">;
+  lead: Pick<Lead, "id" | "name" | "pan" | "mobile" | "dob" | "monthlyIncome" | "creditScore"> & Partial<Pick<Lead, "existingLoans">>;
   pulledBy: string;
   pulledByRole: UserRole;
   /** Force a specific failure for demo purposes */
@@ -71,11 +71,17 @@ export async function fetchCreditReport({ lead, pulledBy, pulledByRole, simulate
     throw new BureauError("NO_HIT", `No bureau record found for PAN ${lead.pan}. Capture full PAN and retry.`);
   }
   if (simulate === "timeout") {
-    throw new BureauError("UPSTREAM_TIMEOUT", "Experian Griffith sandbox did not respond in time. Retry the pull.");
+    throw new BureauError("UPSTREAM_TIMEOUT", "Experian Griffith did not respond in time. Retry the pull.");
   }
   if (!lead.pan) {
     throw new BureauError("INVALID_PAN", "PAN is required for a bureau enquiry.");
   }
+
+  return buildCreditReport({ lead, pulledBy, pulledByRole });
+}
+
+/** Builds the bureau file for a customer. Deterministic per PAN. */
+export function buildCreditReport({ lead, pulledBy, pulledByRole, pulledAt }: Omit<BureauPullInput, "simulate"> & { pulledAt?: string }): CreditReport {
 
   const seed = hash(`${lead.pan}|${lead.id}`);
   const rnd = seeded(seed);
@@ -84,31 +90,61 @@ export async function fetchCreditReport({ lead, pulledBy, pulledByRole, simulate
   const score = lead.creditScore ?? 560 + Math.floor(rnd() * 290);
   const band = bandForScore(score);
 
-  const accountCount = 1 + Math.floor(rnd() * 4);
-  const tradeLines: CreditTradeLine[] = Array.from({ length: accountCount }, (_, i) => {
-    const sanctioned = 50000 + Math.floor(rnd() * 1800000);
-    const closed = rnd() > 0.72;
-    const outstanding = closed ? 0 : Math.floor(sanctioned * (0.25 + rnd() * 0.6));
-    const tenure = 12 + Math.floor(rnd() * 72);
-    const emi = closed ? 0 : Math.max(1500, Math.round(outstanding / Math.max(6, tenure / 2) / 100) * 100);
-    const dpdRoll = rnd();
-    const maxDpd = score >= 750 ? 0 : dpdRoll > 0.75 ? [15, 30, 60, 90][Math.floor(rnd() * 4)] : 0;
-    const openedMonthsAgo = 3 + Math.floor(rnd() * 70);
-    const opened = new Date();
-    opened.setMonth(opened.getMonth() - openedMonthsAgo);
+  const monthsAgo = (m: number) => {
+    const d = new Date();
+    d.setMonth(d.getMonth() - m);
+    return d.toISOString();
+  };
+  const dpdFor = () => (score >= 720 ? 0 : rnd() > 0.7 ? [15, 30, 60, 90][Math.floor(rnd() * 4)] : 0);
+
+  // Active accounts mirror the customer's running loans so the bureau file,
+  // the obligations and FOIR on the profile always agree.
+  const running = lead.existingLoans ?? [];
+  const tradeLines: CreditTradeLine[] = running.map((loan, i) => {
+    const repaid = 0.15 + rnd() * 0.45;
     return {
       id: `tl-${lead.id}-${i}`,
-      lender: LENDERS[Math.floor(rnd() * LENDERS.length)],
-      accountType: ACCOUNT_TYPES[Math.floor(rnd() * ACCOUNT_TYPES.length)],
-      sanctionedAmount: sanctioned,
-      outstandingAmount: outstanding,
-      emi,
-      tenure,
-      openedAt: opened.toISOString(),
-      status: closed ? "closed" : "active",
-      maxDpd,
+      lender: loan.bankName,
+      accountType: loan.loanType,
+      sanctionedAmount: Math.round(loan.outstandingAmount / (1 - repaid) / 1000) * 1000,
+      outstandingAmount: loan.outstandingAmount,
+      emi: loan.emi,
+      tenure: loan.tenure,
+      openedAt: monthsAgo(4 + Math.floor(rnd() * 40)),
+      status: "active" as const,
+      maxDpd: dpdFor(),
     };
   });
+  // Most customers also carry a credit card and an older, closed account.
+  if (rnd() > 0.35) {
+    const limit = Math.max(30000, Math.round((lead.monthlyIncome * (1.5 + rnd() * 2)) / 10000) * 10000);
+    tradeLines.push({
+      id: `tl-${lead.id}-cc`,
+      lender: LENDERS[Math.floor(rnd() * LENDERS.length)],
+      accountType: "Credit Card",
+      sanctionedAmount: limit,
+      outstandingAmount: Math.round((limit * (0.05 + rnd() * 0.4)) / 100) * 100,
+      emi: 0,
+      tenure: 0,
+      openedAt: monthsAgo(12 + Math.floor(rnd() * 60)),
+      status: "active",
+      maxDpd: dpdFor(),
+    });
+  }
+  if (rnd() > 0.4) {
+    tradeLines.push({
+      id: `tl-${lead.id}-closed`,
+      lender: LENDERS[Math.floor(rnd() * LENDERS.length)],
+      accountType: ACCOUNT_TYPES[Math.floor(rnd() * 2) === 0 ? 0 : 3],
+      sanctionedAmount: 50000 + Math.floor(rnd() * 30) * 10000,
+      outstandingAmount: 0,
+      emi: 0,
+      tenure: 12 + Math.floor(rnd() * 36),
+      openedAt: monthsAgo(40 + Math.floor(rnd() * 40)),
+      status: "closed",
+      maxDpd: 0,
+    });
+  }
 
   const active = tradeLines.filter(t => t.status === "active");
   const totalObligations = active.reduce((sum, t) => sum + t.emi, 0);
@@ -149,7 +185,7 @@ export async function fetchCreditReport({ lead, pulledBy, pulledByRole, simulate
     referenceId: ref,
     bureau: BUREAU_NAME,
     environment: "sandbox",
-    pulledAt: new Date().toISOString(),
+    pulledAt: pulledAt ?? new Date().toISOString(),
     pulledBy,
     pulledByRole,
     pan: lead.pan,

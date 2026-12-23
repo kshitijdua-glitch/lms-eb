@@ -10,7 +10,7 @@ import type { Lead } from "@/types/lms";
  * notifies React subscribers.
  */
 
-const STORAGE_KEY = "lms.demo.leads.v4";
+const STORAGE_KEY = "lms.demo.leads.v9";
 
 export interface LmsSnapshot {
   leads: Lead[];
@@ -58,7 +58,7 @@ if (typeof window !== "undefined") {
       const parsed = JSON.parse(e.newValue) as Lead[];
       if (Array.isArray(parsed)) {
         syncLiveArray(parsed);
-        snapshot = { leads: liveLeads, version: snapshot.version + 1 };
+        snapshot = { leads: [...liveLeads], version: snapshot.version + 1 };
         listeners.forEach(l => l());
       }
     } catch {
@@ -68,7 +68,7 @@ if (typeof window !== "undefined") {
 }
 
 function commit() {
-  snapshot = { leads: liveLeads, version: snapshot.version + 1 };
+  snapshot = { leads: [...liveLeads], version: snapshot.version + 1 };
   persist();
   listeners.forEach(l => l());
 }
@@ -92,12 +92,16 @@ export function getLead(id: string): Lead | undefined {
 
 export type LeadPatch = Partial<Lead> | ((lead: Lead) => Partial<Lead>);
 
+/** Reassigning a lead or changing its priority is admin work, not customer activity. */
+const ADMIN_ONLY_FIELDS = new Set(["assignedAgentId", "assignedTeamId", "priority"]);
+const countsAsActivity = (patch: Partial<Lead>) => Object.keys(patch).some(k => !ADMIN_ONLY_FIELDS.has(k));
+
 export function updateLead(id: string, patch: LeadPatch): Lead | undefined {
   const idx = liveLeads.findIndex(l => l.id === id);
   if (idx === -1) return undefined;
   const current = liveLeads[idx];
   const resolved = typeof patch === "function" ? patch(current) : patch;
-  const next = { ...current, ...resolved, lastActivityAt: new Date().toISOString() };
+  const next = { ...current, ...resolved, ...(countsAsActivity(resolved) ? { lastActivityAt: new Date().toISOString() } : {}) };
   liveLeads[idx] = next;
   commit();
   return next;
@@ -108,7 +112,7 @@ export function updateLeads(ids: string[], patch: LeadPatch) {
   liveLeads.forEach((lead, idx) => {
     if (!set.has(lead.id)) return;
     const resolved = typeof patch === "function" ? patch(lead) : patch;
-    liveLeads[idx] = { ...lead, ...resolved, lastActivityAt: new Date().toISOString() };
+    liveLeads[idx] = { ...lead, ...resolved, ...(countsAsActivity(resolved) ? { lastActivityAt: new Date().toISOString() } : {}) };
   });
   commit();
 }
@@ -122,6 +126,9 @@ export function addLeads(newLeads: Lead[]) {
 export function resetDemoData() {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem("lms-audit-log");
+    localStorage.removeItem("lms.staff.v1");
+    localStorage.removeItem("lms.batches.v1");
   } catch {
     /* ignore */
   }

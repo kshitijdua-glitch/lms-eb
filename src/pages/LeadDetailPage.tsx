@@ -62,6 +62,14 @@ const SOFT_PILL: Record<string, string> = {
   completed: "bg-emerald-50 text-emerald-700 border border-emerald-100",
   missed: "bg-rose-50 text-rose-700 border border-rose-100",
 };
+const statusLabel = (status: string) => status.replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase());
+/** A pending follow-up whose time has passed is overdue, not pending. */
+const followUpPill = (fu: { status: string; scheduledAt: string }) =>
+  fu.status === "completed" ? { tone: "completed", label: "Completed" }
+  : fu.status === "missed" ? { tone: "missed", label: "Missed" }
+  : new Date(fu.scheduledAt).getTime() < Date.now() ? { tone: "missed", label: "Overdue" }
+  : { tone: "pending", label: "Pending" };
+
 const SoftPill = ({ tone, children, className }: { tone: string; children: React.ReactNode; className?: string }) => (
   <span className={cn(
     "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium",
@@ -774,7 +782,7 @@ const LeadDetailPage = () => {
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-sm font-semibold text-foreground">STB Locked</span>
               <SoftPill tone={lockState.submission.status === "approved" || lockState.submission.status === "disbursed" ? "completed" : lockState.submission.status === "declined" ? "missed" : "submitted"}>
-                {lockState.submission.status.charAt(0).toUpperCase() + lockState.submission.status.slice(1)}
+                {statusLabel(lockState.submission.status)}
               </SoftPill>
             </div>
             <p className="text-xs text-foreground/80 mt-1">
@@ -1072,7 +1080,7 @@ const LeadDetailPage = () => {
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold text-foreground">{s.partnerName}</span>
                         <SoftPill tone={s.status === "disbursed" || s.status === "approved" ? "completed" : s.status === "declined" ? "missed" : "submitted"}>
-                          {s.status.charAt(0).toUpperCase() + s.status.slice(1)}
+                          {statusLabel(s.status)}
                         </SoftPill>
                       </div>
                       <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -1243,17 +1251,14 @@ const LeadDetailPage = () => {
                       <div className="text-right shrink-0 space-y-1">
                         {ev.type === "followup" && (() => {
                           const fu = ev.data as typeof lead.followUps[0];
-                          return <SoftPill tone={fu.status === "completed" ? "completed" : fu.status === "missed" ? "missed" : "pending"}>
-                            {fu.status.charAt(0).toUpperCase() + fu.status.slice(1)}
-                          </SoftPill>;
+                          return <SoftPill tone={followUpPill(fu).tone}>{followUpPill(fu).label}</SoftPill>;
                         })()}
                         {ev.type === "stb" && (() => {
                           const s = ev.data as typeof lead.stbSubmissions[0];
                           return <SoftPill tone={s.status === "approved" || s.status === "disbursed" ? "completed" : s.status === "declined" ? "missed" : "submitted"}>
-                            {s.status.charAt(0).toUpperCase() + s.status.slice(1)}
+                            {statusLabel(s.status)}
                           </SoftPill>;
                         })()}
-                        {ev.type === "note" && <SoftPill tone="completed">Completed</SoftPill>}
                         <div className="text-xs text-muted-foreground tabular-nums">
                           {formatDateTime(ev.timestamp)}
                         </div>
@@ -1302,9 +1307,7 @@ const LeadDetailPage = () => {
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">{formatDateTime(fu.scheduledAt)}</p>
                     </div>
-                    <SoftPill tone={fu.status === "completed" ? "completed" : fu.status === "missed" ? "missed" : "pending"}>
-                      {fu.status.charAt(0).toUpperCase() + fu.status.slice(1)}
-                    </SoftPill>
+                    <SoftPill tone={followUpPill(fu).tone}>{followUpPill(fu).label}</SoftPill>
                   </div>
                 ))}
                 {lead.followUps.length === 0 && (

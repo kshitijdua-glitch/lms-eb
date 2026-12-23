@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
-import { leads, agents, teams, getDispositionLabel, dispositionConfigs } from "@/data/mockData";
+import { agents, teams, getDispositionLabel, dispositionConfigs } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ const managers = [
 type OrgReportRow = { manager: string; agent: string; category: string; disposition: string; count: number };
 
 const OrgReportsPage = () => {
+  const { leads } = useLmsData();
   const [managerFilter, setManagerFilter] = useState("all");
   const [agentFilter, setAgentFilter] = useState("all");
 
@@ -52,7 +54,7 @@ const OrgReportsPage = () => {
     });
 
     return rows.sort((a, b) => a.manager.localeCompare(b.manager) || a.agent.localeCompare(b.agent));
-  }, [managerFilter, agentFilter]);
+  }, [leads, managerFilter, agentFilter]);
 
   const totalLeads = reportData.reduce((s, r) => s + r.count, 0);
   const mgrSummary = new Map<string, number>();

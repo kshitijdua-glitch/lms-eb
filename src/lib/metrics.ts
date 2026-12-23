@@ -41,7 +41,7 @@ export const allSubmissions = (leads: Lead[]): (STBSubmission & { leadId: string
       leadName: l.name,
       assignedAgentId: l.assignedAgentId,
       assignedTeamId: l.assignedTeamId,
-      productType: l.productType,
+      productType: s.productType ?? l.productType,
     })),
   );
 

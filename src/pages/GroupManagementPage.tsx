@@ -1,7 +1,9 @@
 import { useState, useMemo } from "react";
 import { formatDateTime } from "@/lib/format";
 import { useNavigate } from "react-router-dom";
-import { leads, agents, teams, getLeadsForTeam, getAgentsForTeam } from "@/data/mockData";
+import { agents as allAgents, teams as allTeams, getAgentsForTeam } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
+import { useRole } from "@/contexts/RoleContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,6 +34,12 @@ type AgentRow = {
 };
 
 const GroupManagementPage = () => {
+  // A manager works only with the agents and leads of their own group.
+  const { leads: orgLeads } = useLmsData();
+  const { currentTeamId } = useRole();
+  const leads = useMemo(() => orgLeads.filter(l => l.assignedTeamId === currentTeamId), [orgLeads, currentTeamId]);
+  const agents = useMemo(() => allAgents.filter(a => a.teamId === currentTeamId), [currentTeamId]);
+  const teams = useMemo(() => allTeams.filter(t => t.id === currentTeamId), [currentTeamId]);
   const navigate = useNavigate();
   const today = new Date().toISOString().split("T")[0];
 
@@ -56,14 +64,14 @@ const GroupManagementPage = () => {
         leadsCount: aLeads.length,
         workedToday: aLeads.filter(l => l.lastActivityAt.split("T")[0] === today).length,
         callsToday: aLeads.reduce((s, l) => s + l.callLogs.filter(c => c.timestamp.split("T")[0] === today).length, 0),
-        missedFUs: aLeads.filter(l => l.followUps.some(f => f.status === "missed")).length,
+        missedFUs: aLeads.filter(l => l.followUps.some(f => f.status === "missed" || (f.status === "pending" && new Date(f.scheduledAt).getTime() < Date.now() - 86400000))).length,
         stb: aLeads.filter(l => l.stbSubmissions.length > 0).length,
         disbursed: aLeads.filter(l => l.stage === "disbursed").length,
-        loggedIn: aLeads.some(l => l.lastActivityAt.split("T")[0] === today),
-        lastActivity: aLeads.length > 0 ? new Date(Math.max(...aLeads.map(l => new Date(l.lastActivityAt).getTime()))).toLocaleDateString() : "—",
+        loggedIn: a.status === "active" && aLeads.some(l => l.lastActivityAt.split("T")[0] === today),
+        lastActivity: aLeads.length > 0 ? new Date(Math.max(...aLeads.map(l => new Date(l.lastActivityAt).getTime()))).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—",
       };
     });
-  }, [today]);
+  }, [leads, today]);
 
   const handleAddNote = () => {
     if (!selectedAgent || !newNote.trim()) return;
@@ -118,8 +126,8 @@ const GroupManagementPage = () => {
     { id: "lastActivity", label: "Last Activity", render: (a) => <span className="text-xs text-muted-foreground">{a.lastActivity}</span> },
     { id: "actions", label: "Actions", locked: "end", render: (a) => (
       <div className="flex gap-1" onClick={e => e.stopPropagation()}>
-        <Button size="sm" variant="ghost" className="h-7 text-[10px] px-2" onClick={() => { setSelectedAgent(a.id); setShowTargets(true); }}><Target className="h-3 w-3" /></Button>
-        <Button size="sm" variant="ghost" className="h-7 text-[10px] px-2" onClick={() => { setSelectedAgent(a.id); setShowProfile(true); }}><MessageSquare className="h-3 w-3" /></Button>
+        <Button size="sm" variant="ghost" className="h-7 text-[10px] px-2" aria-label={`Set targets for ${a.name}`} title="Set targets" onClick={() => { setSelectedAgent(a.id); setShowTargets(true); }}><Target className="h-3 w-3" /></Button>
+        <Button size="sm" variant="ghost" className="h-7 text-[10px] px-2" aria-label={`Open profile and coaching notes for ${a.name}`} title="Profile and coaching notes" onClick={() => { setSelectedAgent(a.id); setShowProfile(true); }}><MessageSquare className="h-3 w-3" /></Button>
         <Button size="sm" variant="ghost" className="h-7 text-[10px] px-2" onClick={() => navigate(`/group-leads?agent=${a.id}`)}>Leads</Button>
       </div>
     )},
@@ -129,7 +137,7 @@ const GroupManagementPage = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Group Management</h1>
-        <p className="text-muted-foreground text-sm">{agents.length} agents across {teams.length} teams</p>
+        <p className="text-muted-foreground text-sm">{agents.length} agents · {teams.map(t => t.name).join(", ")}</p>
       </div>
 
       <Card>

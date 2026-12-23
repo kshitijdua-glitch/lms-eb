@@ -93,6 +93,8 @@ const STAGE_DWELL_MS: Partial<Record<STBStatus, number>> = {
   approved: 45000,
 };
 
+const LIVE_TRACKING_WINDOW_MS = 30 * 60 * 1000;
+
 export interface PartnerWebhookEvent {
   submissionId: string;
   status: STBStatus;
@@ -108,6 +110,9 @@ export interface PartnerWebhookEvent {
 export function nextWebhookEvent(submission: STBSubmission, now = Date.now()): PartnerWebhookEvent | null {
   const history = submission.statusHistory ?? [];
   const lastAt = new Date(history[history.length - 1]?.at ?? submission.submittedAt).getTime();
+  // Only applications submitted in the last half hour move on their own;
+  // older ones wait for the lender's update or a manual status change.
+  if (now - new Date(submission.submittedAt).getTime() > LIVE_TRACKING_WINDOW_MS) return null;
   const dwell = STAGE_DWELL_MS[submission.status];
   if (!dwell || now - lastAt < dwell) return null;
 

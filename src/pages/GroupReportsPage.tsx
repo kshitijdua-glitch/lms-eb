@@ -1,5 +1,7 @@
 import { useState, useMemo } from "react";
-import { leads, agents, getDispositionLabel, getProductLabel, dispositionConfigs } from "@/data/mockData";
+import { agents as allAgents, getDispositionLabel, getProductLabel, dispositionConfigs } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
+import { useRole } from "@/contexts/RoleContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -11,6 +13,11 @@ import type { ColumnDef } from "@/types/table";
 type ReportRow = { agent: string; agentName: string; disposition: string; dispositionLabel: string; count: number };
 
 const GroupReportsPage = () => {
+  // A manager works only with the agents and leads of their own group.
+  const { leads: orgLeads } = useLmsData();
+  const { currentTeamId } = useRole();
+  const leads = useMemo(() => orgLeads.filter(l => l.assignedTeamId === currentTeamId), [orgLeads, currentTeamId]);
+  const agents = useMemo(() => allAgents.filter(a => a.teamId === currentTeamId), [currentTeamId]);
   const [agentFilter, setAgentFilter] = useState("all");
   const [productFilter, setProductFilter] = useState("all");
   const [dispositionFilter, setDispositionFilter] = useState("all");
@@ -22,7 +29,7 @@ const GroupReportsPage = () => {
       if (dispositionFilter !== "all" && l.disposition !== dispositionFilter) return false;
       return true;
     });
-  }, [agentFilter, productFilter, dispositionFilter]);
+  }, [leads, agentFilter, productFilter, dispositionFilter]);
 
   const reportData = useMemo(() => {
     const map = new Map<string, ReportRow>();

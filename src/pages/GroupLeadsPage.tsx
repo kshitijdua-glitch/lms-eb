@@ -1,7 +1,9 @@
 import { useState, useMemo } from "react";
 import { formatDate, leadCode } from "@/lib/format";
 import { useNavigate } from "react-router-dom";
-import { leads, agents, teams, getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
+import { agents as allAgents, teams as allTeams, getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
+import { useRole } from "@/contexts/RoleContext";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,12 @@ function stageBadgeVariant(stage: string) {
 }
 
 const GroupLeadsPage = () => {
+  // A manager works only with the agents and leads of their own group.
+  const { leads: orgLeads, updateLeads } = useLmsData();
+  const { currentTeamId } = useRole();
+  const leads = useMemo(() => orgLeads.filter(l => l.assignedTeamId === currentTeamId), [orgLeads, currentTeamId]);
+  const agents = useMemo(() => allAgents.filter(a => a.teamId === currentTeamId), [currentTeamId]);
+  const teams = useMemo(() => allTeams.filter(t => t.id === currentTeamId), [currentTeamId]);
   const navigate = useNavigate();
   const { logAudit } = useAudit();
   const logBulk = (leadId: string, action: string, notes: string, reason?: string) => {
@@ -43,6 +51,13 @@ const GroupLeadsPage = () => {
       reason,
     });
   };
+  const managerNote = (text: string) => ({
+    id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    text,
+    createdAt: new Date().toISOString(),
+    agentId: "mgr-1",
+    agentName: "Vikram Mehta (Manager)",
+  });
   const allLeads = leads;
 
   const [search, setSearch] = useState("");
@@ -89,22 +104,26 @@ const GroupLeadsPage = () => {
     if (!reassignAgent) { toast.error("Select target agent"); return; }
     const stbLocked = [...selectedIds].filter(id => allLeads.find(l => l.id === id)?.stbSubmissions.length);
     if (stbLocked.length > 0) {
-      toast.error(`${stbLocked.length} leads have active STB and cannot be reassigned`);
+      toast.error(`${stbLocked.length} selected lead(s) are already with a lending partner and cannot be reassigned`);
       return;
     }
-    const target = agents.find(a => a.id === reassignAgent)?.name;
+    const targetAgent = agents.find(a => a.id === reassignAgent);
+    const target = targetAgent?.name;
+    if (targetAgent) updateLeads([...selectedIds], { assignedAgentId: targetAgent.id, assignedTeamId: targetAgent.teamId });
     selectedIds.forEach(id => logBulk(id, "bulk_reassign", `Reassigned to ${target}`, reassignReason));
     toast.success(`${selectedIds.size} leads reassigned to ${target}`);
     setShowReassign(false); setSelectedIds(new Set()); setReassignAgent(""); setReassignReason("");
   };
 
   const handleBulkEscalate = () => {
+    updateLeads([...selectedIds], current => ({ notes: [...(current.notes ?? []), managerNote("Escalated to senior management for review.")] }));
     selectedIds.forEach(id => logBulk(id, "bulk_escalate", "Escalated to senior management"));
     toast.success(`${selectedIds.size} lead(s) escalated`);
     setSelectedIds(new Set());
   };
 
   const handleBulkPriority = () => {
+    updateLeads([...selectedIds], { priority: "hot" });
     selectedIds.forEach(id => logBulk(id, "bulk_priority", "Marked as Hot priority"));
     toast.success(`${selectedIds.size} lead(s) marked Hot`);
     setSelectedIds(new Set());
@@ -112,6 +131,8 @@ const GroupLeadsPage = () => {
 
   const handleBulkNote = () => {
     if (!bulkNote.trim()) { toast.error("Enter a note"); return; }
+    const text = bulkNote.trim();
+    updateLeads([...selectedIds], current => ({ notes: [...(current.notes ?? []), managerNote(text)] }));
     selectedIds.forEach(id => logBulk(id, "bulk_note", bulkNote));
     toast.success(`Note added to ${selectedIds.size} lead(s)`);
     setShowNote(false); setBulkNote(""); setSelectedIds(new Set());
@@ -134,7 +155,7 @@ const GroupLeadsPage = () => {
     { id: "source", label: "Source", render: (lead) => <span className="text-xs text-muted-foreground">{lead.leadSource}</span> },
     { id: "product", label: "Product", render: (lead) => <Badge variant="outline" className="text-xs">{getProductLabel(lead.productType)}</Badge> },
     { id: "stage", label: "Stage", render: (lead) => <Badge variant={stageBadgeVariant(lead.stage)} className="text-xs">{getStageLabel(lead.stage)}</Badge> },
-    { id: "disposition", label: "Disposition", render: (lead) => <span className="text-sm">{getDispositionLabel(lead.disposition)}</span> },
+    { id: "disposition", label: "Disposition", render: (lead) => <span className="text-sm">{lead.callLogs.length ? getDispositionLabel(lead.disposition) : "—"}</span> },
     { id: "followUp", label: "Follow-Up", render: (lead) => {
       const hasMissed = lead.followUps.some(f => f.status === "missed");
       const nextFU = lead.followUps.find(f => f.status === "pending");

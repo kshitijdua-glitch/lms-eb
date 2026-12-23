@@ -1,4 +1,5 @@
-import { leads, agents, lendingPartners, getDispositionLabel, getStageLabel, performanceData } from "@/data/mockData";
+import { agents, lendingPartners, getDispositionLabel, getStageLabel, performanceData } from "@/data/mockData";
+import { useLmsData } from "@/contexts/LmsDataContext";
 import { formatDateTime } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,13 +25,14 @@ const metrics = [
 ];
 
 const ReportsPage = () => {
+  const { leads } = useLmsData();
   const [selectedMetric, setSelectedMetric] = useState("contactRate");
 
   const dateWise = Array.from({ length: 14 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - 13 + i);
     const dateStr = d.toISOString().split("T")[0];
-    const dayLeads = leads.filter(l => l.createdAt.split("T")[0] === dateStr).length;
-    return { date: d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }), leads: dayLeads || Math.floor(Math.random() * 8) + 2 };
+    const dayLeads = leads.filter(l => l.allocatedAt.split("T")[0] === dateStr).length;
+    return { date: d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }), leads: dayLeads };
   });
 
   const handleExport = () => toast.success("CSV export started");
