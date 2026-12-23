@@ -839,7 +839,7 @@ const LeadDetailPage = () => {
               <RefreshCw className="h-3 w-3" />
             </Button>
             {(role === "manager" || role === "cluster_head" || role === "data_admin") && (
-              <Select value={priorityOverride || ""} onValueChange={v => { setPriorityOverride(v); toast.success(`Priority overridden to ${v.toUpperCase()}`); }}>
+              <Select value={priorityOverride || ""} onValueChange={v => { setPriorityOverride(v); updateLead(lead.id, { priority: v as "hot" | "warm" | "cold" }); toast.success(`Priority set to ${v.charAt(0).toUpperCase() + v.slice(1)}`); }}>
                 <SelectTrigger className="h-7 w-24 text-[11px]">
                   <SelectValue placeholder="Override" />
                 </SelectTrigger>
@@ -1729,6 +1729,7 @@ const LeadDetailPage = () => {
                   after: { agentId: reassignAgent, agentName: newAgent?.name, teamId: reassignTL || lead.assignedTeamId },
                   reason: reassignReason || undefined,
                 });
+                if (newAgent) updateLead(lead.id, { assignedAgentId: newAgent.id, assignedTeamId: newAgent.teamId });
                 toast.success(`Lead reassigned to ${newAgent?.name}`);
                 setShowReassign(false);
                 setReassignAgent(""); setReassignTL(""); setReassignReason("");
@@ -1772,7 +1773,9 @@ const LeadDetailPage = () => {
                   before: { stage: lead.stage, disposition: lead.disposition },
                   reason: overrideReason,
                 });
-                toast.success(`Disposition overridden. Lead moved back to active stage.`);
+                const reopenedStage: LeadStage = lead.stage === "declined" ? "interested" : "contacted";
+                updateLead(lead.id, { stage: reopenedStage });
+                toast.success(`Lead reopened and moved to ${getStageLabel(reopenedStage)}`);
                 setShowOverride(false);
                 setOverrideReason("");
               }}

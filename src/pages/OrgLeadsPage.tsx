@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { formatDate, leadCode } from "@/lib/format";
+import { exportLeadsWithoutPii } from "@/lib/leadExport";
 import { useNavigate } from "react-router-dom";
 import { agents, teams, getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
 import { useLmsData } from "@/contexts/LmsDataContext";
@@ -146,7 +147,11 @@ const OrgLeadsPage = () => {
               <Shuffle className="h-4 w-4 mr-1" /> Reassign ({selectedIds.size})
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={() => toast.success("CSV exported")}>
+          <Button variant="outline" size="sm" onClick={() => {
+            if (!filtered.length) { toast.error("There are no leads to export with these filters"); return; }
+            const rows = exportLeadsWithoutPii(filtered, "RupeeQ_Org_Leads");
+            toast.success(`${rows} leads exported`, { description: "Personal details are not included. Use MIS exports for full data." });
+          }}>
             <Download className="h-4 w-4 mr-1" /> Export
           </Button>
         </div>

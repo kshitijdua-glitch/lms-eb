@@ -151,7 +151,7 @@ const LeadUploadPage = () => {
         </div>
         <Card>
           <CardContent className="p-12 text-center space-y-4">
-            <CheckCircle className="h-16 w-16 text-green-600 mx-auto" />
+            <CheckCircle className="h-16 w-16 text-success mx-auto" />
             <h2 className="text-xl font-semibold">Upload Complete</h2>
             <p className="text-muted-foreground">{validationResult.valid} leads added to batch "{batchName}"</p>
             <p className="text-sm text-muted-foreground">Source: <Badge variant="outline">{batchSource}</Badge> · Product: <Badge variant="outline">{batchProduct}</Badge> · Status: <Badge>Awaiting Allocation</Badge></p>
@@ -174,13 +174,13 @@ const LeadUploadPage = () => {
         <p className="text-muted-foreground text-sm">Upload a CSV file, check it, and add the valid leads</p>
       </div>
 
-      <div className="flex gap-4 text-sm">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
         {stepKeys.map((s, i) => {
           const isCurrent = step === s;
           const isPast = stepKeys.indexOf(step) > i;
           return (
-            <div key={s} className={`flex items-center gap-1 ${isCurrent ? "font-bold text-primary" : isPast ? "text-green-600" : "text-muted-foreground"}`}>
-              <span className="h-6 w-6 rounded-full border flex items-center justify-center text-xs">{i + 1}</span>
+            <div key={s} className={`flex items-center gap-1.5 whitespace-nowrap ${isCurrent ? "font-semibold text-primary" : isPast ? "text-success" : "text-muted-foreground"}`}>
+              <span className="h-6 w-6 shrink-0 rounded-full border border-current flex items-center justify-center text-xs">{i + 1}</span>
               {stepLabels[s]}
             </div>
           );
@@ -191,10 +191,10 @@ const LeadUploadPage = () => {
         <Card>
           <CardHeader><CardTitle className="text-base">Upload file (CSV)</CardTitle></CardHeader>
           <CardContent>
-            <div className="border-2 border-dashed border-border rounded-lg p-12 text-center">
+            <div className="border-2 border-dashed border-border rounded-lg p-6 sm:p-12 text-center">
               <Upload className="h-10 w-10 text-muted-foreground mx-auto mb-4" />
               <p className="text-sm text-muted-foreground mb-2">Choose a CSV file with one lead per row</p>
-              <div className="flex gap-2 justify-center mt-2">
+              <div className="flex flex-col sm:flex-row gap-2 justify-center mt-2">
                 <input ref={fileInput} type="file" accept=".csv,text/csv" className="hidden" aria-label="Lead file" onChange={e => { void handleFile(e.target.files?.[0]); e.target.value = ""; }} />
                 <Button onClick={() => fileInput.current?.click()}>
                   <FileText className="h-4 w-4 mr-1" /> Browse Files
@@ -305,18 +305,18 @@ const LeadUploadPage = () => {
               <div className="text-xs text-muted-foreground">Total Rows</div>
             </CardContent></Card>
             <Card><CardContent className="p-4 text-center">
-              <CheckCircle className="h-5 w-5 text-green-600 mx-auto mb-1" />
-              <div className="text-2xl font-semibold tracking-tight text-green-600">{validationResult.valid}</div>
+              <CheckCircle className="h-5 w-5 text-success mx-auto mb-1" />
+              <div className="text-2xl font-semibold tracking-tight text-success">{validationResult.valid}</div>
               <div className="text-xs text-muted-foreground">Valid</div>
             </CardContent></Card>
             <Card><CardContent className="p-4 text-center">
-              <XCircle className="h-5 w-5 text-red-600 mx-auto mb-1" />
-              <div className="text-2xl font-semibold tracking-tight text-red-600">{validationResult.invalid}</div>
+              <XCircle className="h-5 w-5 text-destructive mx-auto mb-1" />
+              <div className="text-2xl font-semibold tracking-tight text-destructive">{validationResult.invalid}</div>
               <div className="text-xs text-muted-foreground">Invalid</div>
             </CardContent></Card>
             <Card><CardContent className="p-4 text-center">
-              <AlertTriangle className="h-5 w-5 text-yellow-600 mx-auto mb-1" />
-              <div className="text-2xl font-semibold tracking-tight text-yellow-600">{validationResult.duplicates}</div>
+              <AlertTriangle className="h-5 w-5 text-warning mx-auto mb-1" />
+              <div className="text-2xl font-semibold tracking-tight text-warning">{validationResult.duplicates}</div>
               <div className="text-xs text-muted-foreground">Duplicates</div>
             </CardContent></Card>
           </div>

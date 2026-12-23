@@ -1,3 +1,4 @@
+import { buildCsv, dateStamp, downloadCsv } from "@/lib/csv";
 import { agents, lendingPartners, getDispositionLabel, getStageLabel, performanceData } from "@/data/mockData";
 import { useLmsData } from "@/contexts/LmsDataContext";
 import { formatDateTime } from "@/lib/format";
@@ -35,11 +36,18 @@ const ReportsPage = () => {
     return { date: d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }), leads: dayLeads };
   });
 
-  const handleExport = () => toast.success("CSV export started");
 
   const auditData: AuditRow[] = leads.slice(0, 10).flatMap(l => l.callLogs.slice(0, 1).map(cl => ({
     id: cl.id, timestamp: cl.timestamp, agentName: cl.agentName, leadName: l.name, disposition: getDispositionLabel(cl.disposition),
   })));
+
+  const handleExport = () => {
+    downloadCsv(`RupeeQ_Daily_Leads_${dateStamp()}`, buildCsv<(typeof dateWise)[number]>([
+      { key: "date", label: "Date", value: r => r.date },
+      { key: "leads", label: "Leads Allocated", value: r => r.leads },
+    ], dateWise));
+    toast.success("Daily lead count exported");
+  };
 
   const columns: ColumnDef<AuditRow>[] = [
     { id: "timestamp", label: "Timestamp", render: (r) => <span className="text-sm text-muted-foreground">{formatDateTime(r.timestamp)}</span> },
@@ -69,7 +77,7 @@ const ReportsPage = () => {
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">MIS & Reports</h1>
           <p className="text-muted-foreground text-sm">Analytics, data exports & team performance</p>
         </div>
-        <Button onClick={handleExport}><Download className="h-4 w-4 mr-1" /> Export All</Button>
+        <Button onClick={handleExport}><Download className="h-4 w-4 mr-1" /> Export</Button>
       </div>
 
       <Tabs defaultValue="mis">

@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { formatDate, leadCode } from "@/lib/format";
+import { exportLeadsWithoutPii } from "@/lib/leadExport";
 import { useNavigate } from "react-router-dom";
 import { agents as allAgents, teams as allTeams, getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
 import { useLmsData } from "@/contexts/LmsDataContext";
@@ -138,6 +139,13 @@ const GroupLeadsPage = () => {
     setShowNote(false); setBulkNote(""); setSelectedIds(new Set());
   };
 
+  const handleExport = () => {
+    if (!filtered.length) { toast.error("There are no leads to export with these filters"); return; }
+    const rows = exportLeadsWithoutPii(filtered, "RupeeQ_Team_Leads");
+    logAudit({ actorId: "mgr-1", actorName: "Vikram Mehta", actorRole: "manager", action: "team_leads_export", entityType: "report", entityId: "group-leads", entityLabel: "Team leads (no personal data)", after: { rows } });
+    toast.success(`${rows} leads exported`, { description: "Personal details are not included." });
+  };
+
   const today = new Date().toISOString().split("T")[0];
   const workedToday = allLeads.filter(l => l.lastActivityAt.split("T")[0] === today).length;
 
@@ -211,7 +219,7 @@ const GroupLeadsPage = () => {
               </Tooltip>
             </>
           )}
-          <Button variant="outline" size="sm" onClick={() => toast.success("CSV exported (non-PII)")}>
+          <Button variant="outline" size="sm" onClick={handleExport}>
             <Download className="h-4 w-4 mr-1" /> Export
           </Button>
         </div>

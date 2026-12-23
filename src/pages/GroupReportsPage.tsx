@@ -51,7 +51,7 @@ const GroupReportsPage = () => {
     const rows = reportData.map(r => `${r.agentName},${r.dispositionLabel},${r.count}`).join("\n");
     const blob = new Blob([header + rows], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = "group_lead_report.csv"; a.click();
+    const a = document.createElement("a"); a.href = url; a.download = `RupeeQ_Team_Lead_Report_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
     URL.revokeObjectURL(url);
     toast.success("CSV exported");
   };

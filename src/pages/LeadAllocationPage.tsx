@@ -16,6 +16,8 @@ import type { ColumnDef } from "@/types/table";
 import { useRole } from "@/contexts/RoleContext";
 import { useAudit, buildActor } from "@/contexts/AuditContext";
 import { cn } from "@/lib/utils";
+import { useLmsData } from "@/contexts/LmsDataContext";
+import { leadFromRow, markBatchAllocated, useBatches } from "@/lib/batchStore";
 
 const managers = [
   { id: "mgr-1", name: "Vikram Mehta", teams: ["team-1"] },
@@ -32,14 +34,6 @@ type BatchRow = {
   count: number;
   status: "awaiting_allocation" | "partially_allocated" | "allocated";
 };
-
-const unallocatedBatches: BatchRow[] = [
-  { id: "batch-1", batchName: "RupeeQ_PL_GoogleAds_Dec18", fileName: "RupeeQ_PL_GoogleAds_Dec18.csv", uploadDate: "2026-12-14", source: "Google Ads", product: "Personal Loan", count: 238, status: "awaiting_allocation" },
-  { id: "batch-2", batchName: "Partner_HL_Leads_Q3", fileName: "Partner_HL_Leads_Q3.xlsx", uploadDate: "2026-12-13", source: "Partner", product: "Home Loan", count: 85, status: "awaiting_allocation" },
-  { id: "batch-3", batchName: "Meta_PL_Campaign_Nov", fileName: "Meta_PL_Campaign_Nov.csv", uploadDate: "2026-12-12", source: "Facebook", product: "Personal Loan", count: 42, status: "partially_allocated" },
-  { id: "batch-4", batchName: "IVR_CC_Dec_Week2", fileName: "IVR_CC_Dec_Week2.csv", uploadDate: "2026-12-11", source: "IVR", product: "Credit Card", count: 18, status: "awaiting_allocation" },
-  { id: "batch-5", batchName: "Website_BL_Organic_Dec", fileName: "Website_BL_Organic_Dec.xlsx", uploadDate: "2026-12-10", source: "Website", product: "Business Loan", count: 31, status: "awaiting_allocation" },
-];
 
 const statusLabels: Record<BatchRow["status"], string> = {
   awaiting_allocation: "Awaiting Allocation",
@@ -67,7 +61,24 @@ const STEP_TITLES = ["Select batch", "Allocation mode", "Capacity preview", "Con
 const LeadAllocationPage = () => {
   const { role } = useRole();
   const { logAudit } = useAudit();
-  const actor = buildActor(role, "agent-1");
+  const actor = buildActor(role);
+  const { leads, addLeads } = useLmsData();
+  const batches = useBatches();
+  // Batches that still have leads waiting for an owner.
+  const unallocatedBatches = useMemo<BatchRow[]>(
+    () => batches.filter(b => b.status !== "Allocated").map(b => ({
+      id: b.id,
+      batchName: b.name,
+      fileName: b.fileName,
+      uploadDate: b.uploadDate,
+      source: b.source,
+      product: b.product,
+      count: b.pending,
+      status: b.status === "Partial" ? "partially_allocated" as const : "awaiting_allocation" as const,
+    })),
+    [batches],
+  );
+  const liveLoad = (agentId: string) => leads.filter(l => l.assignedAgentId === agentId).length;
 
   const [showWizard, setShowWizard] = useState(false);
   const [step, setStep] = useState(0);
@@ -101,29 +112,29 @@ const LeadAllocationPage = () => {
     const count = currentBatch.count;
     if (allocMode === "to_agent" && targetAgent) {
       const a = agents.find(x => x.id === targetAgent);
-      return a ? [{ id: a.id, name: a.name, sub: a.teamName, current: a.leadsAssigned, incoming: count }] : [];
+      return a ? [{ id: a.id, name: a.name, sub: a.teamName, current: liveLoad(a.id), incoming: count }] : [];
     }
     if (allocMode === "to_team" && targetTeam) {
       const ags = agentsForTeam(targetTeam);
       const per = Math.floor(count / Math.max(ags.length, 1));
       const rem = count - per * ags.length;
-      return ags.map((a, i) => ({ id: a.id, name: a.name, sub: a.teamName, current: a.leadsAssigned, incoming: per + (i < rem ? 1 : 0) }));
+      return ags.map((a, i) => ({ id: a.id, name: a.name, sub: a.teamName, current: liveLoad(a.id), incoming: per + (i < rem ? 1 : 0) }));
     }
     if (allocMode === "to_group" && targetManager) {
       const tIds = managers.find(m => m.id === targetManager)?.teams ?? [];
       const ags = agents.filter(a => tIds.includes(a.teamId) && a.status === "active");
       const per = Math.floor(count / Math.max(ags.length, 1));
       const rem = count - per * ags.length;
-      return ags.map((a, i) => ({ id: a.id, name: a.name, sub: a.teamName, current: a.leadsAssigned, incoming: per + (i < rem ? 1 : 0) }));
+      return ags.map((a, i) => ({ id: a.id, name: a.name, sub: a.teamName, current: liveLoad(a.id), incoming: per + (i < rem ? 1 : 0) }));
     }
     if (allocMode === "round_robin") {
       const ags = agents.filter(a => a.status === "active");
       const per = Math.floor(count / Math.max(ags.length, 1));
       const rem = count - per * ags.length;
-      return ags.map((a, i) => ({ id: a.id, name: a.name, sub: a.teamName, current: a.leadsAssigned, incoming: per + (i < rem ? 1 : 0) }));
+      return ags.map((a, i) => ({ id: a.id, name: a.name, sub: a.teamName, current: liveLoad(a.id), incoming: per + (i < rem ? 1 : 0) }));
     }
     return [];
-  }, [currentBatch, allocMode, targetAgent, targetTeam, targetManager]);
+  }, [currentBatch, allocMode, targetAgent, targetTeam, targetManager, leads]);
 
   const canProceed = () => {
     if (step === 0) return !!selectedBatch;
@@ -153,6 +164,20 @@ const LeadAllocationPage = () => {
       entityLabel: currentBatch.batchName,
       after: { mode: allocMode, target, count: currentBatch.count, distribution: capacityPreview.map(p => `${p.name}:${p.incoming}`) },
     });
+
+    // Leads read from an uploaded file become real leads for the chosen agents.
+    const uploaded = batches.find(b => b.id === currentBatch.id)?.rows ?? [];
+    if (uploaded.length) {
+      const queue = capacityPreview.flatMap(p => Array.from({ length: p.incoming }, () => p.id));
+      const lastNumber = leads.reduce((max, l) => Math.max(max, Number(l.id.replace(/\D/g, "")) || 0), 0);
+      addLeads(
+        uploaded.map((row, i) => {
+          const agent = agents.find(a => a.id === queue[i % queue.length]) ?? agents[0];
+          return leadFromRow(row, { id: `lead-${lastNumber + i + 1}`, source: currentBatch.source, agentId: agent.id, teamId: agent.teamId });
+        }),
+      );
+    }
+    markBatchAllocated(currentBatch.id, target);
 
     toast.success(`${currentBatch.count} leads from "${currentBatch.batchName}" allocated`, { description: target });
     setShowWizard(false);

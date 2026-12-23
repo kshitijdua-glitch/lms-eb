@@ -1,3 +1,4 @@
+import { buildCsv, dateStamp, downloadCsv } from "@/lib/csv";
 import { useState, useMemo } from "react";
 import { agents, teams, getDispositionLabel, dispositionConfigs } from "@/data/mockData";
 import { useLmsData } from "@/contexts/LmsDataContext";
@@ -75,7 +76,16 @@ const OrgReportsPage = () => {
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Organisation Lead Count Report</h1>
           <p className="text-muted-foreground text-sm">{totalLeads} leads across organisation</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => toast.success("CSV exported")}>
+        <Button variant="outline" size="sm" onClick={() => {
+          downloadCsv(`RupeeQ_Org_Lead_Report_${dateStamp()}`, buildCsv<OrgReportRow>([
+            { key: "manager", label: "Manager", value: r => r.manager },
+            { key: "agent", label: "Agent", value: r => r.agent },
+            { key: "category", label: "Category", value: r => r.category },
+            { key: "disposition", label: "Disposition", value: r => r.disposition },
+            { key: "count", label: "Leads", value: r => r.count },
+          ], reportData));
+          toast.success(`${reportData.length} rows exported`);
+        }}>
           <Download className="h-4 w-4 mr-1" /> Export CSV
         </Button>
       </div>

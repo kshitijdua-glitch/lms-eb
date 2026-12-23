@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, leadCode } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -140,7 +140,7 @@ const MISExportPage = () => {
       case "full_lead":
         return {
           columns: [
-            { key: "id", label: "Lead ID", value: (l: Lead) => l.id },
+            { key: "id", label: "Lead ID", value: (l: Lead) => leadCode(l.id) },
             { key: "name", label: "Name", value: (l: Lead) => l.name },
             { key: "mobile", label: "Mobile", value: (l: Lead) => mask(l.mobile) },
             { key: "email", label: "Email", value: (l: Lead) => mask(l.email) },

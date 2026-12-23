@@ -1,8 +1,12 @@
 import { useState, useMemo } from "react";
 import { formatDate, leadCode } from "@/lib/format";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
+import { getDispositionLabel, getStageLabel, getProductLabel, agents } from "@/data/mockData";
 import { useLmsData } from "@/contexts/LmsDataContext";
+import { useAudit, buildActor } from "@/contexts/AuditContext";
+import { leadFromRow } from "@/lib/batchStore";
+import { exportLeadsWithoutPii } from "@/lib/leadExport";
+import type { ProductType } from "@/types/lms";
 import { useRole } from "@/contexts/RoleContext";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -33,8 +37,9 @@ function agingColor(days: number) {
 }
 
 const LeadsPage = () => {
-  const { leads } = useLmsData();
-  const { role } = useRole();
+  const { leads, addLeads } = useLmsData();
+  const { role, currentAgentId, currentTeamId } = useRole();
+  const { logAudit } = useAudit();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState("");
@@ -53,7 +58,11 @@ const LeadsPage = () => {
   const [newLeadLoanAmt, setNewLeadLoanAmt] = useState("");
   const [newLeadNotes, setNewLeadNotes] = useState("");
 
-  const allLeads = role === "agent" ? leads.filter(l => l.assignedAgentId === "agent-1") : leads;
+  const allLeads = role === "agent"
+    ? leads.filter(l => l.assignedAgentId === currentAgentId)
+    : role === "manager"
+      ? leads.filter(l => l.assignedTeamId === currentTeamId)
+      : leads;
 
   const today = new Date().toISOString().split("T")[0];
   const workedToday = allLeads.filter(l => l.lastActivityAt.split("T")[0] === today).length;
@@ -74,17 +83,46 @@ const LeadsPage = () => {
   }, [allLeads, search, stageFilter, productFilter, sourceFilter, followUpFilter]);
 
   const handleCreateLead = () => {
-    if (!newLeadName || !newLeadMobile || !newLeadSource) {
+    const name = newLeadName.trim();
+    const mobile = newLeadMobile.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    if (!name || !mobile || !newLeadSource) {
       toast.error("Name, Mobile, and Lead Source are required");
       return;
     }
-    const existing = allLeads.find(l => l.mobile.endsWith(newLeadMobile.slice(-4)));
-    if (existing) {
-      toast.warning(`Possible duplicate: ${existing.name} has similar mobile number`);
+    if (!/^[6-9]\d{9}$/.test(mobile)) {
+      toast.error("Enter a valid 10-digit mobile number");
+      return;
     }
+    const existing = leads.find(l => l.mobile === mobile);
+    if (existing) {
+      toast.error(`This mobile number already belongs to ${existing.name}`, { description: "Open the existing lead instead of creating a duplicate." });
+      return;
+    }
+    const owner = agents.find(a => a.id === currentAgentId) ?? agents[0];
+    const lastNumber = leads.reduce((max, l) => Math.max(max, Number(l.id.replace(/\D/g, "")) || 0), 0);
+    const lead = leadFromRow(
+      {
+        name,
+        mobile,
+        email: "",
+        city: newLeadCity.trim(),
+        state: "",
+        pinCode: "",
+        productType: (newLeadProduct || "personal_loan") as ProductType,
+        monthlyIncome: Number(newLeadIncome) || 0,
+        loanAmount: Number(newLeadLoanAmt) || 0,
+        companyName: "",
+        employmentType: "salaried",
+        pan: "",
+      },
+      { id: `lead-${lastNumber + 1}`, source: newLeadSource, agentId: owner.id, teamId: owner.teamId },
+    );
+    const note = newLeadNotes.trim();
+    addLeads([note ? { ...lead, notes: [{ id: `note-${Date.now()}`, text: note, createdAt: new Date().toISOString(), agentId: owner.id, agentName: owner.name }] } : lead]);
+    logAudit({ ...buildActor(role), action: "create_lead", entityType: "lead", entityId: lead.id, entityLabel: name, after: { source: newLeadSource, product: lead.productType } });
     setShowCreateLead(false);
-    toast.success("Lead created and assigned to you");
-    
+    toast.success(`${name} added as a new lead`, { description: "Assigned to you" });
+
     setNewLeadName(""); setNewLeadMobile(""); setNewLeadProduct(""); setNewLeadSource("");
     setNewLeadCity(""); setNewLeadIncome(""); setNewLeadLoanAmt(""); setNewLeadNotes("");
   };
@@ -151,7 +189,7 @@ const LeadsPage = () => {
             </Button>
           )}
           {role !== "agent" && (
-            <Button variant="outline" size="sm" className="h-9 flex-1 sm:flex-none" onClick={() => toast.success("Team summary CSV exported (non-PII)")}>
+            <Button variant="outline" size="sm" className="h-9 flex-1 sm:flex-none" onClick={() => { const rows = exportLeadsWithoutPii(filtered, "RupeeQ_Leads"); toast.success(`${rows} leads exported`, { description: "Personal details are not included." }); }}>
               <Download className="h-4 w-4 mr-1.5" /> Export
             </Button>
           )}
@@ -263,7 +301,7 @@ const LeadsPage = () => {
           <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div><Label>Full Name *</Label><Input placeholder="Customer name" value={newLeadName} onChange={e => setNewLeadName(e.target.value)} /></div>
-              <div><Label>Mobile Number *</Label><Input placeholder="10-digit mobile" value={newLeadMobile} onChange={e => setNewLeadMobile(e.target.value)} /></div>
+              <div><Label>Mobile Number *</Label><Input placeholder="10-digit mobile" inputMode="numeric" maxLength={10} value={newLeadMobile} onChange={e => setNewLeadMobile(e.target.value.replace(/\D/g, ""))} /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>

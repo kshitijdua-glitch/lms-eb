@@ -52,7 +52,7 @@ function inferTone(text: string): string | null {
   return null;
 }
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
 
 function Badge({ className, variant, children, ...props }: BadgeProps) {
   let content = children;
@@ -64,9 +64,9 @@ function Badge({ className, variant, children, ...props }: BadgeProps) {
     if (variant !== "outline") toneClass = inferTone(text);
   }
   return (
-    <div className={cn(badgeVariants({ variant }), toneClass, className)} {...props}>
+    <span className={cn(badgeVariants({ variant }), toneClass, className)} {...props}>
       {content}
-    </div>
+    </span>
   );
 }
 
