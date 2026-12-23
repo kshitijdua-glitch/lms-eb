@@ -5,6 +5,7 @@ import { getDispositionLabel, getStageLabel, getProductLabel, agents } from "@/d
 import { useLmsData } from "@/contexts/LmsDataContext";
 import { useAudit, buildActor } from "@/contexts/AuditContext";
 import { leadFromRow } from "@/lib/batchStore";
+import { activeLeadSources } from "@/lib/settingsStore";
 import { exportLeadsWithoutPii } from "@/lib/leadExport";
 import type { ProductType } from "@/types/lms";
 import { useRole } from "@/contexts/RoleContext";
@@ -309,7 +310,7 @@ const LeadsPage = () => {
                 <Select value={newLeadSource} onValueChange={setNewLeadSource}>
                   <SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger>
                   <SelectContent>
-                    {["Website","Google Ads","Facebook","Referral","Partner","Walk-in","IVR","WhatsApp"].map(s => (
+                    {activeLeadSources().map(s => (
                       <SelectItem key={s} value={s}>{s}</SelectItem>
                     ))}
                   </SelectContent>

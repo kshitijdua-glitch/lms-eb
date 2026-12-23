@@ -83,7 +83,7 @@ const SoftPill = ({ tone, children, className }: { tone: string; children: React
 const LeadDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { role } = useRole();
+  const { role, currentAgentId, currentTeamId } = useRole();
   const { config } = usePriorityConfig();
   const { logAudit, forLead } = useAudit();
   const { partners } = usePartners();
@@ -130,7 +130,11 @@ const LeadDetailPage = () => {
 
   if (!lead) return <div className="p-8 text-center text-muted-foreground">Lead not found</div>;
 
-  const allLeads = role === "agent" ? allStoreLeads.filter(l => l.assignedAgentId === "agent-1") : allStoreLeads;
+  const allLeads = role === "agent"
+    ? allStoreLeads.filter(l => l.assignedAgentId === currentAgentId)
+    : role === "manager"
+      ? allStoreLeads.filter(l => l.assignedTeamId === currentTeamId)
+      : allStoreLeads;
   const matchingLeads = allLeads.filter(l =>
     l.name.toLowerCase().includes(leadListSearch.toLowerCase())
   );
@@ -834,7 +838,8 @@ const LeadDetailPage = () => {
             <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground" onClick={() => {
               const newP = calculatePriority(lead, config);
               setPriorityOverride(null);
-              toast.success(`Priority recalculated: ${newP.toUpperCase()}`);
+              updateLead(lead.id, { priority: newP });
+              toast.success(`Priority recalculated: ${newP.charAt(0).toUpperCase() + newP.slice(1)}`);
             }}>
               <RefreshCw className="h-3 w-3" />
             </Button>

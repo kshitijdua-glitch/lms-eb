@@ -129,6 +129,7 @@ export function resetDemoData() {
     localStorage.removeItem("lms-audit-log");
     localStorage.removeItem("lms.staff.v1");
     localStorage.removeItem("lms.batches.v1");
+    localStorage.removeItem("lms.settings.v1");
   } catch {
     /* ignore */
   }

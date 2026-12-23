@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Upload, FileText, CheckCircle, XCircle, AlertTriangle, Download } from "lucide-react";
 import { toast } from "sonner";
-import { defaultLeadSources } from "@/data/mockData";
+import { activeLeadSources } from "@/lib/settingsStore";
 import { useLmsData } from "@/contexts/LmsDataContext";
 import { useRole } from "@/contexts/RoleContext";
 import { useAudit, buildActor } from "@/contexts/AuditContext";
@@ -224,7 +224,7 @@ const LeadUploadPage = () => {
                 <Select value={batchSource} onValueChange={setBatchSource}>
                   <SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger>
                   <SelectContent>
-                    {defaultLeadSources.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                    {activeLeadSources().map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>

@@ -35,7 +35,7 @@ const PRIORITY_TONE: Record<string, { icon: typeof Flame; cls: string; label: st
 const FollowUpsPage = () => {
   const { leads, updateLead } = useLmsData();
   const [rescheduling, setRescheduling] = useState<RescheduleTarget | null>(null);
-  const { role } = useRole();
+  const { role, currentAgentId, currentTeamId } = useRole();
   const navigate = useNavigate();
   const { logAudit } = useAudit();
   const actor = buildActor(role, "agent-1");
@@ -45,7 +45,11 @@ const FollowUpsPage = () => {
   const [tab, setTab] = useState<Bucket>("overdue");
   
 
-  const allLeads = role === "agent" ? leads.filter(l => l.assignedAgentId === "agent-1") : leads;
+  const allLeads = role === "agent"
+    ? leads.filter(l => l.assignedAgentId === currentAgentId)
+    : role === "manager"
+      ? leads.filter(l => l.assignedTeamId === currentTeamId)
+      : leads;
 
   const allFollowUps: FUItem[] = useMemo(() => {
     return allLeads.flatMap(l =>

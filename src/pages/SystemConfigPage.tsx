@@ -13,20 +13,28 @@ import { Plus, Save, Settings, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { usePriorityConfig } from "@/contexts/PriorityConfigContext";
 import { calculatePriority } from "@/utils/priorityEngine";
-import { defaultLeadSources } from "@/data/mockData";
+import { loadLeadSources, loadSetting, saveSetting } from "@/lib/settingsStore";
+import { useAudit, buildActor } from "@/contexts/AuditContext";
+import { useRole } from "@/contexts/RoleContext";
+
+const NOTIFICATION_TYPES = ["Follow-Up Due", "Follow-Up Missed", "Lead Expiry", "NC Escalation", "STB Status Update", "New Allocation", "Agent Not Logged In", "Consent Required"];
 import { useLmsData } from "@/contexts/LmsDataContext";
 
 const PriorityRulesTab = () => {
   const { leads } = useLmsData();
   const { config, updateConfig } = usePriorityConfig();
+  const { logAudit } = useAudit();
+  const { role } = useRole();
   const [localFactors, setLocalFactors] = useState(config.factors.map(f => ({ ...f })));
   const [hotThreshold, setHotThreshold] = useState(config.thresholds.hot);
   const [warmThreshold, setWarmThreshold] = useState(config.thresholds.warm);
 
   const handleSave = () => {
     const newConfig = { factors: localFactors, thresholds: { hot: hotThreshold, warm: warmThreshold } };
+    if (warmThreshold >= hotThreshold) { toast.error("The Hot threshold must be higher than the Warm threshold"); return; }
     updateConfig(newConfig);
-    toast.success("Priority rules saved. Change logged.");
+    logAudit({ ...buildActor(role), action: "config_change", entityType: "config", entityId: "priority", entityLabel: "Priority Rules", before: { hot: config.thresholds.hot, warm: config.thresholds.warm }, after: { hot: hotThreshold, warm: warmThreshold } });
+    toast.success("Priority rules saved");
   };
 
   // Preview distribution
@@ -136,23 +144,49 @@ const PriorityRulesTab = () => {
 };
 
 const SystemConfigPage = () => {
-  const [leadSources, setLeadSources] = useState(
-    defaultLeadSources.map(name => ({ name, active: true }))
+  const { logAudit } = useAudit();
+  const { role } = useRole();
+  const [leadSources, setLeadSourcesState] = useState(loadLeadSources);
+  const setLeadSources = (next: { name: string; active: boolean }[]) => { setLeadSourcesState(next); saveSetting("leadSources", next); };
+  const [saved] = useState(() => ({
+    allocation: loadSetting("allocation", { mode: "round_robin", leadsPerDay: "25", productMatching: true, activeOnly: true }),
+    retry: loadSetting("retry", { maxNC: "5", retryHours: "4" }),
+    aging: loadSetting("aging", { alertDays: "7", expiryDays: "90" }),
+    notifications: loadSetting<Record<string, { realtime: boolean; summary: boolean }>>("notifications", {}),
+  }));
+  const [productMatching, setProductMatching] = useState(saved.allocation.productMatching);
+  const [activeOnly, setActiveOnly] = useState(saved.allocation.activeOnly);
+  const [retryHours, setRetryHours] = useState(saved.retry.retryHours);
+  const [notifications, setNotifications] = useState(() =>
+    Object.fromEntries(NOTIFICATION_TYPES.map(n => [n, saved.notifications[n] ?? { realtime: true, summary: false }])) as Record<string, { realtime: boolean; summary: boolean }>,
   );
+
+  /** Saves one settings section and records who changed it. */
+  const saveSection = (section: string, label: string, value: Record<string, unknown>, numeric: Record<string, string> = {}) => {
+    const bad = Object.entries(numeric).find(([, v]) => !/^\d+$/.test(v.trim()) || Number(v) <= 0);
+    if (bad) { toast.error(`${bad[0]} must be a whole number above zero`); return; }
+    const before = loadSetting<Record<string, unknown> | null>(section, null);
+    saveSetting(section, value);
+    logAudit({ ...buildActor(role), action: "config_change", entityType: "config", entityId: section, entityLabel: label, before: before ?? undefined, after: value });
+    toast.success(`${label} saved`);
+  };
   const [newSource, setNewSource] = useState("");
-  const [allocMode, setAllocMode] = useState("round_robin");
-  const [leadsPerDay, setLeadsPerDay] = useState("25");
-  const [maxNC, setMaxNC] = useState("5");
-  const [expiryDays, setExpiryDays] = useState("90");
-  const [agingAlertDays, setAgingAlertDays] = useState("7");
+  const [allocMode, setAllocMode] = useState(saved.allocation.mode);
+  const [leadsPerDay, setLeadsPerDay] = useState(saved.allocation.leadsPerDay);
+  const [maxNC, setMaxNC] = useState(saved.retry.maxNC);
+  const [expiryDays, setExpiryDays] = useState(saved.aging.expiryDays);
+  const [agingAlertDays, setAgingAlertDays] = useState(saved.aging.alertDays);
   const [bureauWindow, setBureauWindow] = useState("30");
   const [consentExpiry, setConsentExpiry] = useState("7");
 
   const addSource = () => {
-    if (!newSource.trim()) return;
-    setLeadSources([...leadSources, { name: newSource, active: true }]);
+    const name = newSource.trim();
+    if (!name) { toast.error("Enter a source name"); return; }
+    if (leadSources.some(s => s.name.toLowerCase() === name.toLowerCase())) { toast.error(`"${name}" is already a lead source`); return; }
+    setLeadSources([...leadSources, { name, active: true }]);
     setNewSource("");
-    toast.success(`Lead source "${newSource}" added. Change logged.`);
+    logAudit({ ...buildActor(role), action: "config_change", entityType: "config", entityId: "leadSources", entityLabel: "Lead Sources", after: { added: name } });
+    toast.success(`Lead source "${name}" added`);
   };
 
   return (
@@ -193,10 +227,9 @@ const SystemConfigPage = () => {
                       <TableCell><Badge variant={s.active ? "default" : "secondary"}>{s.active ? "Active" : "Inactive"}</Badge></TableCell>
                       <TableCell>
                         <Switch checked={s.active} onCheckedChange={v => {
-                          const updated = [...leadSources];
-                          updated[i].active = v;
-                          setLeadSources(updated);
-                          toast.success(`Source "${s.name}" ${v ? "activated" : "deactivated"}. Change logged.`);
+                          setLeadSources(leadSources.map((x, j) => (j === i ? { ...x, active: v } : x)));
+                          logAudit({ ...buildActor(role), action: "config_change", entityType: "config", entityId: "leadSources", entityLabel: "Lead Sources", before: { [s.name]: s.active ? "Active" : "Inactive" }, after: { [s.name]: v ? "Active" : "Inactive" } });
+                          toast.success(`Source "${s.name}" ${v ? "activated" : "deactivated"}`);
                         }} />
                       </TableCell>
                     </TableRow>
@@ -231,13 +264,13 @@ const SystemConfigPage = () => {
               </div>
               <div className="flex gap-4 items-center">
                 <div className="flex items-center gap-2">
-                  <Switch defaultChecked /><Label className="text-sm">Product matching enabled</Label>
+                  <Switch checked={productMatching} onCheckedChange={setProductMatching} aria-label="Product matching enabled" /><Label className="text-sm">Product matching enabled</Label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch defaultChecked /><Label className="text-sm">Active agent only (logged in within 24h)</Label>
+                  <Switch checked={activeOnly} onCheckedChange={setActiveOnly} aria-label="Active agent only" /><Label className="text-sm">Active agent only (logged in within 24h)</Label>
                 </div>
               </div>
-              <Button onClick={() => toast.success("Allocation rules saved. Change logged.")}><Save className="h-4 w-4 mr-1" /> Save</Button>
+              <Button onClick={() => saveSection("allocation", "Allocation Rules", { mode: allocMode, leadsPerDay, productMatching, activeOnly }, { "Max leads per agent per day": leadsPerDay })}><Save className="h-4 w-4 mr-1" /> Save</Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -248,9 +281,9 @@ const SystemConfigPage = () => {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div><Label>Max Consecutive NC before Escalation</Label><Input type="number" value={maxNC} onChange={e => setMaxNC(e.target.value)} /></div>
-                <div><Label>Default Retry Interval (hours)</Label><Input type="number" defaultValue="4" /></div>
+                <div><Label>Default Retry Interval (hours)</Label><Input type="number" value={retryHours} onChange={e => setRetryHours(e.target.value)} /></div>
               </div>
-              <Button onClick={() => toast.success("Retry logic saved. Change logged.")}><Save className="h-4 w-4 mr-1" /> Save</Button>
+              <Button onClick={() => saveSection("retry", "Retry Logic", { maxNC, retryHours }, { "Max consecutive NC": maxNC, "Retry interval": retryHours })}><Save className="h-4 w-4 mr-1" /> Save</Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -263,7 +296,10 @@ const SystemConfigPage = () => {
                 <div><Label>Inactivity Alert (days)</Label><Input type="number" value={agingAlertDays} onChange={e => setAgingAlertDays(e.target.value)} /></div>
                 <div><Label>Lead Expiry Threshold (days)</Label><Input type="number" value={expiryDays} onChange={e => setExpiryDays(e.target.value)} /></div>
               </div>
-              <Button onClick={() => toast.success("Aging rules saved. Change logged.")}><Save className="h-4 w-4 mr-1" /> Save</Button>
+              <Button onClick={() => {
+                if (Number(agingAlertDays) >= Number(expiryDays)) { toast.error("The inactivity alert must come before the expiry threshold"); return; }
+                saveSection("aging", "Aging & Expiry", { alertDays: agingAlertDays, expiryDays }, { "Inactivity alert": agingAlertDays, "Lead expiry threshold": expiryDays });
+              }}><Save className="h-4 w-4 mr-1" /> Save</Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -279,17 +315,21 @@ const SystemConfigPage = () => {
                   <TableRow><TableHead>Notification Type</TableHead><TableHead>Real-time</TableHead><TableHead>Summary</TableHead></TableRow>
                 </TableHeader>
                 <TableBody>
-                  {["Follow-Up Due", "Follow-Up Missed", "Lead Expiry", "NC Escalation", "STB Status Update", "New Allocation", "Agent Not Logged In", "Consent Required"].map(n => (
+                  {NOTIFICATION_TYPES.map(n => (
                     <TableRow key={n}>
                       <TableCell className="font-medium text-sm">{n}</TableCell>
-                      <TableCell><Switch defaultChecked /></TableCell>
-                      <TableCell><Switch /></TableCell>
+                      <TableCell><Switch checked={notifications[n].realtime} onCheckedChange={v => setNotifications(prev => ({ ...prev, [n]: { ...prev[n], realtime: v } }))} aria-label={`${n} real-time`} /></TableCell>
+                      <TableCell><Switch checked={notifications[n].summary} onCheckedChange={v => setNotifications(prev => ({ ...prev, [n]: { ...prev[n], summary: v } }))} aria-label={`${n} summary`} /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
               </div>
-              <Button className="mt-4" onClick={() => toast.success("Notification settings saved. Change logged.")}><Save className="h-4 w-4 mr-1" /> Save</Button>
+              <Button className="mt-4" onClick={() => {
+                saveSetting("notifications", notifications);
+                logAudit({ ...buildActor(role), action: "config_change", entityType: "config", entityId: "notifications", entityLabel: "Notification Settings", after: { realTime: Object.values(notifications).filter(n => n.realtime).length, summary: Object.values(notifications).filter(n => n.summary).length } });
+                toast.success("Notification settings saved");
+              }}><Save className="h-4 w-4 mr-1" /> Save</Button>
             </CardContent>
           </Card>
         </TabsContent>
