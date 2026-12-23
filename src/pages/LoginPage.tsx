@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { toast } from "@/hooks/use-toast";
 import { useAuth, DEMO_CREDENTIALS, DEMO_PASSWORD } from "@/contexts/AuthContext";
 import { useRole, roleLabels } from "@/contexts/RoleContext";
-import logoUrl from "@/assets/logo.png";
+import logoAsset from "@/assets/rupeeq-logo.png.asset.json";
 
 export default function LoginPage() {
   const { isAuthenticated, login } = useAuth();
@@ -46,10 +46,7 @@ export default function LoginPage() {
       <header className="w-full border-b border-border/60 bg-card/60 backdrop-blur">
         <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-lg bg-white flex items-center justify-center overflow-hidden ring-1 ring-border shadow-sm">
-              <img src={logoUrl} alt="Smart LMS logo" className="h-5 w-5 object-contain" />
-            </div>
-            <span className="font-semibold text-base tracking-tight">Smart LMS</span>
+            <img src={logoAsset.url} alt="RupeeQ" width={319} height={102} className="h-8 w-auto" />
           </Link>
           <Button asChild variant="ghost" size="sm">
             <Link to="/">Back to home</Link>
@@ -68,7 +65,7 @@ export default function LoginPage() {
         />
         <div className="w-full max-w-md">
           <div className="text-center mb-6">
-            <h1 className="text-2xl font-semibold tracking-tight">Sign in to Smart LMS</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Sign in to RupeeQ</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Use your work credentials to access the lead management portal.
             </p>
@@ -86,7 +83,7 @@ export default function LoginPage() {
                       type="email"
                       autoComplete="email"
                       required
-                      placeholder="you@smartlms.com"
+                      placeholder="you@rupeeq.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="pl-9"

@@ -15,12 +15,12 @@ type BatchRow = {
 };
 
 const mockBatches: BatchRow[] = [
-  { id: "b1", name: "Google_Ads_Apr10", source: "Google Ads", product: "Personal Loan", uploadDate: "2026-04-10", uploadedBy: "Admin", total: 250, valid: 238, rejected: 12, status: "Allocated", allocatedTo: "Vikram Mehta (Group)", allocDate: "2026-04-11" },
-  { id: "b2", name: "Partner_HDFC_Apr08", source: "Partner", product: "Home Loan", uploadDate: "2026-04-08", uploadedBy: "Admin", total: 180, valid: 175, rejected: 5, status: "Partial", allocatedTo: "Priya Sharma (Team)", allocDate: "2026-04-09" },
-  { id: "b3", name: "Website_Apr06", source: "Website", product: "Personal Loan", uploadDate: "2026-04-06", uploadedBy: "Admin", total: 320, valid: 305, rejected: 15, status: "Unallocated", allocatedTo: "—", allocDate: "—" },
-  { id: "b4", name: "Facebook_Apr04", source: "Facebook", product: "Credit Card", uploadDate: "2026-04-04", uploadedBy: "Admin", total: 150, valid: 142, rejected: 8, status: "Allocated", allocatedTo: "Anjali Kapoor (Group)", allocDate: "2026-04-05" },
-  { id: "b5", name: "IVR_Apr02", source: "IVR", product: "Business Loan", uploadDate: "2026-04-02", uploadedBy: "Admin", total: 90, valid: 88, rejected: 2, status: "Unallocated", allocatedTo: "—", allocDate: "—" },
-  { id: "b6", name: "Bureau_CIBIL_Apr01", source: "Bureau", product: "Personal Loan", uploadDate: "2026-04-01", uploadedBy: "Admin", total: 200, valid: 195, rejected: 5, status: "Allocated", allocatedTo: "Auto RR", allocDate: "2026-04-01", bureau: true },
+  { id: "b1", name: "Google_Ads_Dec10", source: "Google Ads", product: "Personal Loan", uploadDate: "2026-12-10", uploadedBy: "Priya Shah", total: 250, valid: 238, rejected: 12, status: "Allocated", allocatedTo: "Vikram Mehta (Group)", allocDate: "2026-12-11" },
+  { id: "b2", name: "Partner_HDFC_Dec08", source: "Partner", product: "Home Loan", uploadDate: "2026-12-08", uploadedBy: "Priya Shah", total: 180, valid: 175, rejected: 5, status: "Partial", allocatedTo: "Priya Sharma (Team)", allocDate: "2026-12-09" },
+  { id: "b3", name: "Website_Dec06", source: "Website", product: "Personal Loan", uploadDate: "2026-12-06", uploadedBy: "Priya Shah", total: 320, valid: 305, rejected: 15, status: "Unallocated", allocatedTo: "—", allocDate: "—" },
+  { id: "b4", name: "Facebook_Dec04", source: "Facebook", product: "Credit Card", uploadDate: "2026-12-04", uploadedBy: "Priya Shah", total: 150, valid: 142, rejected: 8, status: "Allocated", allocatedTo: "Anjali Kapoor (Group)", allocDate: "2026-12-05" },
+  { id: "b5", name: "IVR_Dec02", source: "IVR", product: "Business Loan", uploadDate: "2026-12-02", uploadedBy: "Priya Shah", total: 90, valid: 88, rejected: 2, status: "Unallocated", allocatedTo: "—", allocDate: "—" },
+  { id: "b6", name: "Bureau_CIBIL_Dec01", source: "Bureau", product: "Personal Loan", uploadDate: "2026-12-01", uploadedBy: "Priya Shah", total: 200, valid: 195, rejected: 5, status: "Allocated", allocatedTo: "Auto RR", allocDate: "2026-12-01", bureau: true },
 ];
 
 const LeadPoolsPage = () => {

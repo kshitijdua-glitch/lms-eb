@@ -84,7 +84,7 @@ const ReportsPage = () => {
                   <XAxis dataKey="date" fontSize={11} />
                   <YAxis fontSize={12} />
                   <Tooltip />
-                  <Bar dataKey="leads" fill="hsl(221, 83%, 25%)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="leads" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>

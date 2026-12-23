@@ -16,8 +16,8 @@ import type { ColumnDef } from "@/types/table";
 import type { Agent } from "@/types/lms";
 
 const managers = [
-  { id: "mgr-1", name: "Vikram Mehta", email: "vikram@lms.com", phone: "9800000001", teams: ["team-1"], groupName: "West Zone", tlCapacity: 5, status: "active" as const },
-  { id: "mgr-2", name: "Anjali Kapoor", email: "anjali@lms.com", phone: "9800000002", teams: ["team-2"], groupName: "South Zone", tlCapacity: 5, status: "active" as const },
+  { id: "mgr-1", name: "Vikram Mehta", email: "vikram.mehta@rupeeq.com", phone: "9810476325", teams: ["team-1"], groupName: "West Zone", tlCapacity: 5, status: "active" as const },
+  { id: "mgr-2", name: "Anjali Kapoor", email: "anjali.kapoor@rupeeq.com", phone: "9833062714", teams: ["team-2"], groupName: "South Zone", tlCapacity: 5, status: "active" as const },
 ];
 
 type ManagerRow = typeof managers[0];
@@ -109,7 +109,7 @@ const StaffManagementPage = () => {
           <div className="space-y-4">
             <div><Label>Role</Label><Select value={createTab} onValueChange={v => setCreateTab(v as any)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="agent">Agent</SelectItem><SelectItem value="manager">Manager</SelectItem></SelectContent></Select></div>
             <div><Label>Name *</Label><Input value={formName} onChange={e => setFormName(e.target.value)} placeholder="Full name" /></div>
-            <div><Label>Email *</Label><Input value={formEmail} onChange={e => setFormEmail(e.target.value)} placeholder="email@lms.com" /></div>
+            <div><Label>Email *</Label><Input value={formEmail} onChange={e => setFormEmail(e.target.value)} placeholder="email@rupeeq.com" /></div>
             <div><Label>Phone</Label><Input value={formPhone} onChange={e => setFormPhone(e.target.value)} placeholder="9876543210" /></div>
             {createTab === "agent" && (
               <div><Label>Assign to Team</Label><Select value={formTeam} onValueChange={setFormTeam}><SelectTrigger><SelectValue placeholder="Select team" /></SelectTrigger><SelectContent>{teams.map(t => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select></div>

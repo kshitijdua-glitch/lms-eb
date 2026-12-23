@@ -15,16 +15,16 @@ import type { ColumnDef } from "@/types/table";
 import type { Agent } from "@/types/lms";
 
 const mockManagers = [
-  { id: "mgr-1", name: "Priya Sharma", email: "priya@lms.com", phone: "9876543218", groupName: "North Zone", agentCapacity: 10, agentCount: 5, status: "active" },
-  { id: "mgr-2", name: "Ravi Kumar", email: "ravi@lms.com", phone: "9876543219", groupName: "South Zone", agentCapacity: 10, agentCount: 5, status: "active" },
-  { id: "mgr-3", name: "Vikram Mehta", email: "vikram@lms.com", phone: "9876543220", groupName: "West Zone", agentCapacity: 15, agentCount: 8, status: "active" },
-  { id: "mgr-4", name: "Anjali Kapoor", email: "anjali@lms.com", phone: "9876543221", groupName: "East Zone", agentCapacity: 15, agentCount: 0, status: "active" },
+  { id: "mgr-1", name: "Priya Sharma", email: "priya.sharma@rupeeq.com", phone: "9650127843", groupName: "North Zone", agentCapacity: 10, agentCount: 5, status: "active" },
+  { id: "mgr-2", name: "Ravi Kumar", email: "ravi.kumar@rupeeq.com", phone: "9167284590", groupName: "South Zone", agentCapacity: 10, agentCount: 5, status: "active" },
+  { id: "mgr-3", name: "Vikram Mehta", email: "vikram.mehta@rupeeq.com", phone: "9810476325", groupName: "West Zone", agentCapacity: 15, agentCount: 8, status: "active" },
+  { id: "mgr-4", name: "Anjali Kapoor", email: "anjali.kapoor@rupeeq.com", phone: "9833062714", groupName: "East Zone", agentCapacity: 15, agentCount: 0, status: "active" },
 ];
 
 type ManagerRow = typeof mockManagers[0];
 
 const mockCHs = [
-  { id: "ch-1", name: "CH Admin", email: "ch@lms.com", phone: "9876543222", orgScope: "All India", status: "active" },
+  { id: "ch-1", name: "Rohit Kapoor", email: "rohit.kapoor@rupeeq.com", phone: "9899154607", orgScope: "All India", status: "active" },
 ];
 
 type CHRow = typeof mockCHs[0];
@@ -121,7 +121,7 @@ const AdminStaffPage = () => {
           <div className="space-y-4">
             <div><Label>Role</Label><Select defaultValue="agent"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="agent">Agent</SelectItem><SelectItem value="manager">Manager</SelectItem><SelectItem value="ch">Cluster Head</SelectItem></SelectContent></Select></div>
             <div><Label>Full Name</Label><Input placeholder="Full name" /></div>
-            <div><Label>Email</Label><Input type="email" placeholder="email@lms.com" /></div>
+            <div><Label>Email</Label><Input type="email" placeholder="email@rupeeq.com" /></div>
             <div><Label>Phone</Label><Input placeholder="10-digit mobile" /></div>
             <div><Label>Manager</Label><Select><SelectTrigger><SelectValue placeholder="Select manager" /></SelectTrigger><SelectContent>{mockManagers.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}</SelectContent></Select></div>
           </div>

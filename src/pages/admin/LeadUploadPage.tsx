@@ -50,7 +50,7 @@ const LeadUploadPage = () => {
   ];
 
   const handleUpload = () => {
-    const name = "Google_Ads_Apr14.csv";
+    const name = "RupeeQ_PL_GoogleAds_Dec18.csv";
     setFileName(name);
     setBatchName(name.replace(/\.\w+$/, ""));
     setStep("details");
@@ -160,7 +160,7 @@ const LeadUploadPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <Label>Batch Name</Label>
-                <Input value={batchName} onChange={e => setBatchName(e.target.value)} placeholder="e.g. Google_Ads_Apr14" />
+                <Input value={batchName} onChange={e => setBatchName(e.target.value)} placeholder="e.g. RupeeQ_PL_GoogleAds_Dec18" />
               </div>
               <div>
                 <Label>Lead Source</Label>

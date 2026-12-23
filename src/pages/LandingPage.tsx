@@ -3,7 +3,7 @@ import { ArrowRight, Workflow, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
-import logoUrl from "@/assets/logo.png";
+import logoAsset from "@/assets/rupeeq-logo.png.asset.json";
 
 const features = [
   {
@@ -33,10 +33,7 @@ export default function LandingPage() {
       <header className="w-full border-b border-border/60 bg-card/60 backdrop-blur">
         <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-lg bg-white flex items-center justify-center overflow-hidden ring-1 ring-border shadow-sm">
-              <img src={logoUrl} alt="Smart LMS logo" className="h-5 w-5 object-contain" />
-            </div>
-            <span className="font-semibold text-base tracking-tight">Smart LMS</span>
+            <img src={logoAsset.url} alt="RupeeQ" width={319} height={102} className="h-8 w-auto" />
           </Link>
           <Button asChild size="sm">
             <Link to={ctaTo}>
@@ -107,7 +104,7 @@ export default function LandingPage() {
       <footer className="border-t border-border/60 bg-card/40">
         <div className="mx-auto max-w-6xl px-6 h-14 flex items-center justify-between text-xs text-muted-foreground">
           <span>Built for NBFCs, banks and DSA networks</span>
-          <span>© {new Date().getFullYear()} Smart LMS</span>
+          <span>© {new Date().getFullYear()} RupeeQ</span>
         </div>
       </footer>
     </div>

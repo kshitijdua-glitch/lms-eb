@@ -19,10 +19,10 @@ interface DemoCred {
 export const DEMO_PASSWORD = "demo123";
 
 export const DEMO_CREDENTIALS: DemoCred[] = [
-  { email: "agent@smartlms.com",   password: DEMO_PASSWORD, name: "Aarav Verma",   role: "agent",        joinedAt: "2024-03-12" },
-  { email: "manager@smartlms.com", password: DEMO_PASSWORD, name: "Meera Iyer",    role: "manager",      joinedAt: "2023-08-04" },
-  { email: "cluster@smartlms.com", password: DEMO_PASSWORD, name: "Rohit Kapoor",  role: "cluster_head", joinedAt: "2022-11-20" },
-  { email: "admin@smartlms.com",   password: DEMO_PASSWORD, name: "Priya Shah",    role: "data_admin",   joinedAt: "2022-05-09" },
+  { email: "agent@rupeeq.com",   password: DEMO_PASSWORD, name: "Amit Verma",   role: "agent",        joinedAt: "2024-03-12" },
+  { email: "manager@rupeeq.com", password: DEMO_PASSWORD, name: "Vikram Mehta",    role: "manager",      joinedAt: "2023-08-04" },
+  { email: "cluster@rupeeq.com", password: DEMO_PASSWORD, name: "Rohit Kapoor",  role: "cluster_head", joinedAt: "2022-11-20" },
+  { email: "admin@rupeeq.com",   password: DEMO_PASSWORD, name: "Priya Shah",    role: "data_admin",   joinedAt: "2022-05-09" },
 ];
 
 interface AuthContextType {

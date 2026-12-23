@@ -47,8 +47,8 @@ const SOFT_PILL: Record<string, string> = {
   new: "bg-blue-50 text-blue-700 border border-blue-100",
   contacted: "bg-amber-50 text-amber-700 border border-amber-100",
   interested: "bg-emerald-50 text-emerald-700 border border-emerald-100",
-  bank_selected: "bg-violet-50 text-violet-700 border border-violet-100",
-  stb_submitted: "bg-indigo-50 text-indigo-700 border border-indigo-100",
+  bank_selected: "bg-primary-glow/10 text-primary border border-primary-glow/25",
+  stb_submitted: "bg-primary/10 text-primary border border-primary/20",
   approved: "bg-emerald-50 text-emerald-700 border border-emerald-100",
   declined: "bg-rose-50 text-rose-700 border border-rose-100",
   disbursed: "bg-emerald-50 text-emerald-700 border border-emerald-100",
@@ -56,7 +56,7 @@ const SOFT_PILL: Record<string, string> = {
   hot: "bg-rose-50 text-rose-700 border border-rose-100",
   warm: "bg-amber-50 text-amber-700 border border-amber-100",
   cold: "bg-cyan-50 text-cyan-700 border border-cyan-100",
-  submitted: "bg-indigo-50 text-indigo-700 border border-indigo-100",
+  submitted: "bg-primary/10 text-primary border border-primary/20",
   pending: "bg-amber-50 text-amber-700 border border-amber-100",
   completed: "bg-emerald-50 text-emerald-700 border border-emerald-100",
   missed: "bg-rose-50 text-rose-700 border border-rose-100",
@@ -765,22 +765,22 @@ const LeadDetailPage = () => {
 
       {/* STB Lock Banner */}
       {isProfileLocked && lockState.submission && (
-        <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 px-4 py-3 flex items-start gap-3">
-          <div className="h-8 w-8 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+        <div className="rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 flex items-start gap-3">
+          <div className="h-8 w-8 rounded-md bg-primary/15 text-primary flex items-center justify-center shrink-0">
             <Lock className="h-4 w-4" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-semibold text-indigo-900">STB Locked</span>
+              <span className="text-sm font-semibold text-foreground">STB Locked</span>
               <SoftPill tone={lockState.submission.status === "approved" || lockState.submission.status === "disbursed" ? "completed" : lockState.submission.status === "declined" ? "missed" : "submitted"}>
                 {lockState.submission.status.charAt(0).toUpperCase() + lockState.submission.status.slice(1)}
               </SoftPill>
             </div>
-            <p className="text-xs text-indigo-900/80 mt-1">
+            <p className="text-xs text-foreground/80 mt-1">
               Submitted to <strong>{lockState.submission.partnerName}</strong> on {new Date(lockState.submission.submittedAt).toLocaleDateString()}.
               Profile, obligations, bank selection and resubmission are locked.
             </p>
-            <p className="text-[11px] text-indigo-700 mt-1">Next: {lockState.allowedNextAction}</p>
+            <p className="text-[11px] text-primary mt-1">Next: {lockState.allowedNextAction}</p>
           </div>
         </div>
       )}
@@ -1169,9 +1169,9 @@ const LeadDetailPage = () => {
               <div className="divide-y divide-border/60">
                 {timelineEvents.map((ev, idx) => {
                   const iconBg = ev.type === "call" ? "bg-blue-50 text-blue-600"
-                    : ev.type === "stb" ? "bg-indigo-50 text-indigo-600"
+                    : ev.type === "stb" ? "bg-primary/10 text-primary"
                     : ev.type === "note" ? "bg-slate-100 text-slate-600"
-                    : ev.type === "audit" ? "bg-violet-50 text-violet-600"
+                    : ev.type === "audit" ? "bg-primary-glow/10 text-primary"
                     : "bg-amber-50 text-amber-600";
                   const Icon = ev.type === "call" ? Phone : ev.type === "stb" ? Send : ev.type === "note" ? StickyNote : ev.type === "audit" ? Shield : Clock;
                   const typeLabel = ev.type === "call" ? "Call" : ev.type === "stb" ? "STB" : ev.type === "note" ? "Note" : "Follow-up";
@@ -1316,7 +1316,7 @@ const LeadDetailPage = () => {
                 {lead.stbSubmissions.map(s => (
                   <div key={s.id} className="px-5 py-4 space-y-4">
                     <div className="flex items-start gap-4">
-                      <div className="h-9 w-9 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                      <div className="h-9 w-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                         <Send className="h-4 w-4" />
                       </div>
                       <div className="flex-1 min-w-0">

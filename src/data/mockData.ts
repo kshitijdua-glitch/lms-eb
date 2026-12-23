@@ -3,22 +3,22 @@ import { calculatePriority, defaultPriorityConfig } from "@/utils/priorityEngine
 
 // Teams
 export const teams: Team[] = [
-  { id: "team-1", name: "Alpha Squad", managerId: "mgr-1", managerName: "Vikram Mehta", agentCount: 5 },
-  { id: "team-2", name: "Beta Force", managerId: "mgr-2", managerName: "Anjali Kapoor", agentCount: 5 },
+  { id: "team-1", name: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", agentCount: 5 },
+  { id: "team-2", name: "Mumbai Retail Lending", managerId: "mgr-2", managerName: "Anjali Kapoor", agentCount: 5 },
 ];
 
 // Agents
 export const agents: Agent[] = [
-  { id: "agent-1", name: "Amit Verma", email: "amit@lms.com", phone: "9876543210", teamId: "team-1", teamName: "Alpha Squad", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-01-15", leadsAssigned: 120, leadsConverted: 28 },
-  { id: "agent-2", name: "Sneha Gupta", email: "sneha@lms.com", phone: "9876543211", teamId: "team-1", teamName: "Alpha Squad", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-02-01", leadsAssigned: 95, leadsConverted: 22 },
-  { id: "agent-3", name: "Rahul Jain", email: "rahul@lms.com", phone: "9876543212", teamId: "team-1", teamName: "Alpha Squad", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-03-10", leadsAssigned: 80, leadsConverted: 15 },
-  { id: "agent-4", name: "Meera Patel", email: "meera@lms.com", phone: "9876543213", teamId: "team-1", teamName: "Alpha Squad", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-01-20", leadsAssigned: 110, leadsConverted: 30 },
-  { id: "agent-5", name: "Karan Singh", email: "karan@lms.com", phone: "9876543214", teamId: "team-1", teamName: "Alpha Squad", managerId: "mgr-1", managerName: "Vikram Mehta", status: "inactive", joinedAt: "2024-04-05", leadsAssigned: 45, leadsConverted: 8 },
-  { id: "agent-6", name: "Pooja Reddy", email: "pooja@lms.com", phone: "9876543215", teamId: "team-2", teamName: "Beta Force", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-02-15", leadsAssigned: 100, leadsConverted: 25 },
-  { id: "agent-7", name: "Deepak Nair", email: "deepak@lms.com", phone: "9876543216", teamId: "team-2", teamName: "Beta Force", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-03-01", leadsAssigned: 88, leadsConverted: 20 },
-  { id: "agent-8", name: "Anita Desai", email: "anita@lms.com", phone: "9876543217", teamId: "team-2", teamName: "Beta Force", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-01-10", leadsAssigned: 130, leadsConverted: 35 },
-  { id: "agent-9", name: "Priya Sharma", email: "priya@lms.com", phone: "9876543218", teamId: "team-1", teamName: "Alpha Squad", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2023-06-01", leadsAssigned: 50, leadsConverted: 12 },
-  { id: "agent-10", name: "Ravi Kumar", email: "ravi@lms.com", phone: "9876543219", teamId: "team-2", teamName: "Beta Force", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2023-07-15", leadsAssigned: 60, leadsConverted: 15 },
+  { id: "agent-1", name: "Amit Verma", email: "amit.verma@rupeeq.com", phone: "9811204567", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-01-15", leadsAssigned: 120, leadsConverted: 28 },
+  { id: "agent-2", name: "Sneha Gupta", email: "sneha.gupta@rupeeq.com", phone: "9958317402", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-02-01", leadsAssigned: 95, leadsConverted: 22 },
+  { id: "agent-3", name: "Rahul Jain", email: "rahul.jain@rupeeq.com", phone: "8826450913", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-03-10", leadsAssigned: 80, leadsConverted: 15 },
+  { id: "agent-4", name: "Meera Patel", email: "meera.patel@rupeeq.com", phone: "9717086254", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-01-20", leadsAssigned: 110, leadsConverted: 30 },
+  { id: "agent-5", name: "Karan Singh", email: "karan.singh@rupeeq.com", phone: "7838291640", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "inactive", joinedAt: "2024-04-05", leadsAssigned: 45, leadsConverted: 8 },
+  { id: "agent-6", name: "Pooja Reddy", email: "pooja.reddy@rupeeq.com", phone: "9820563178", teamId: "team-2", teamName: "Mumbai Retail Lending", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-02-15", leadsAssigned: 100, leadsConverted: 25 },
+  { id: "agent-7", name: "Deepak Nair", email: "deepak.nair@rupeeq.com", phone: "9004718326", teamId: "team-2", teamName: "Mumbai Retail Lending", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-03-01", leadsAssigned: 88, leadsConverted: 20 },
+  { id: "agent-8", name: "Anita Desai", email: "anita.desai@rupeeq.com", phone: "8879340652", teamId: "team-2", teamName: "Mumbai Retail Lending", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-01-10", leadsAssigned: 130, leadsConverted: 35 },
+  { id: "agent-9", name: "Priya Sharma", email: "priya.sharma@rupeeq.com", phone: "9650127843", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2023-06-01", leadsAssigned: 50, leadsConverted: 12 },
+  { id: "agent-10", name: "Ravi Kumar", email: "ravi.kumar@rupeeq.com", phone: "9167284590", teamId: "team-2", teamName: "Mumbai Retail Lending", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2023-07-15", leadsAssigned: 60, leadsConverted: 15 },
 ];
 
 // Lending Partners
@@ -103,7 +103,7 @@ export const dispositionGroups = (): { group: string; items: DispositionConfig[]
   return groups;
 };
 
-const names = ["Rajesh Khanna","Sunita Devi","Mohd Irfan","Lakshmi Narayan","Vikram Chauhan","Nisha Agarwal","Suresh Babu","Fatima Begum","Arjun Rao","Kavita Mishra","Dinesh Thakur","Rekha Pandey","Sanjay Dubey","Asha Kumari","Manoj Tiwari","Geeta Sinha","Ramprasad Yadav","Zainab Khan","Harish Chandra","Padma Lakshmi","Gopal Krishna","Savitri Devi","Naresh Agarwal","Mumtaz Patel","Vijay Shankar","Usha Rani","Prakash Joshi","Salma Sheikh","Ashok Mehta","Kamla Devi","Bharat Bhushan","Parveen Akhtar","Sunil Sharma","Annapurna Iyer","Ramesh Chand","Indira Soni","Arun Kapoor","Sarita Gupta","Mukesh Ambani","Lata Deshmukh","Raghav Mehra","Shobha Rajan","Nilesh Puri","Rina Chakraborty","Satish Kale","Uma Mahesh","Jagdish Prasad","Rubina Sayyed","Kishore Bhat","Malti Sharma","Aditya Bhandari","Pallavi Kulkarni","Imran Qureshi","Devendra Yadav","Snehal Joshi","Rohit Malhotra","Tanvi Shah","Yogesh Pawar","Farhan Ansari","Meenal Deshpande","Chandan Prasad","Bhavna Solanki","Sameer Kulkarni","Anjum Sheikh","Girish Rao","Neeta Bansal","Pravin Salunkhe","Shilpa Menon","Alok Ranjan","Trupti Naik","Hemant Choudhary","Ritika Bajaj","Zubair Ahmed","Vandana Rathore","Sachin Gaikwad","Preeti Dhawan","Om Prakash","Swati Mahajan","Nitin Kadam","Ayesha Siddiqui","Basant Kumar","Jyoti Vaidya","Mahesh Pillai","Komal Ahuja","Tarun Sethi","Renuka Prabhu","Vishal Tomar","Sneha Barve","Rizwan Shaikh","Deepti Saxena","Kailash Meena","Aarti Wagh","Sundar Raman","Poonam Chhabra","Abhijit Ghosh","Varsha Lele","Faizal Memon","Nandini Rao","Jitendra Verma","Sharmila Bose","Amol Jadhav","Ruchi Kalra","Naveen Reddy","Sheetal Nikam","Kabir Chopra","Divya Menon","Sarfaraz Khan","Anushka Dubey","Mangesh Patil","Leela Krishnan","Vivek Anand","Priyanka Rane","Iqbal Hussain","Rashmi Kaul","Dattatray More","Kirti Bhagat","Ashwin Kamath","Nazia Parveen","Bhaskar Dutt","Seema Chauhan","Lokesh Yadav","Aparna Iyengar","Rehan Sheikh","Charulata Desai","Ganesh Shetty","Madhuri Wankhede","Suraj Chauhan","Ekta Malviya","Noor Fatima","Prashant Kale"];
+const names = ["Rajesh Khanna","Sunita Devi","Mohd Irfan","Lakshmi Narayan","Vikram Chauhan","Nisha Agarwal","Suresh Babu","Fatima Begum","Arjun Rao","Kavita Mishra","Dinesh Thakur","Rekha Pandey","Sanjay Dubey","Asha Kumari","Manoj Tiwari","Geeta Sinha","Ramprasad Yadav","Zainab Khan","Harish Chandra","Padma Lakshmi","Gopal Krishna","Savitri Devi","Naresh Agarwal","Mumtaz Patel","Vijay Shankar","Usha Rani","Prakash Joshi","Salma Sheikh","Ashok Mehta","Kamla Devi","Bharat Bhushan","Parveen Akhtar","Sunil Sharma","Annapurna Iyer","Ramesh Chand","Indira Soni","Arun Kapoor","Sarita Gupta","Mukesh Agrawal","Lata Deshmukh","Raghav Mehra","Shobha Rajan","Nilesh Puri","Rina Chakraborty","Satish Kale","Uma Mahesh","Jagdish Prasad","Rubina Sayyed","Kishore Bhat","Malti Sharma","Aditya Bhandari","Pallavi Kulkarni","Imran Qureshi","Devendra Yadav","Snehal Joshi","Rohit Malhotra","Tanvi Shah","Yogesh Pawar","Farhan Ansari","Meenal Deshpande","Chandan Prasad","Bhavna Solanki","Sameer Kulkarni","Anjum Sheikh","Girish Rao","Neeta Bansal","Pravin Salunkhe","Shilpa Menon","Alok Ranjan","Trupti Naik","Hemant Choudhary","Ritika Bajaj","Zubair Ahmed","Vandana Rathore","Sachin Gaikwad","Preeti Dhawan","Om Prakash","Swati Mahajan","Nitin Kadam","Ayesha Siddiqui","Basant Kumar","Jyoti Vaidya","Mahesh Pillai","Komal Ahuja","Tarun Sethi","Renuka Prabhu","Vishal Tomar","Sneha Barve","Rizwan Shaikh","Deepti Saxena","Kailash Meena","Aarti Wagh","Sundar Raman","Poonam Chhabra","Abhijit Ghosh","Varsha Lele","Faizal Memon","Nandini Rao","Jitendra Verma","Sharmila Bose","Amol Jadhav","Ruchi Kalra","Naveen Reddy","Sheetal Nikam","Kabir Chopra","Divya Menon","Sarfaraz Khan","Anushka Dubey","Mangesh Patil","Leela Krishnan","Vivek Anand","Priyanka Rane","Iqbal Hussain","Rashmi Kaul","Dattatray More","Kirti Bhagat","Ashwin Kamath","Nazia Parveen","Bhaskar Dutt","Seema Chauhan","Lokesh Yadav","Aparna Iyengar","Rehan Sheikh","Charulata Desai","Ganesh Shetty","Madhuri Wankhede","Suraj Chauhan","Ekta Malviya","Noor Fatima","Prashant Kale"];
 
 function maskPan(p: string) { return p.slice(0, 4) + "XXXX" + p.slice(-2); }
 
@@ -125,34 +125,79 @@ function randomInt(min: number, max: number) { return Math.floor(rand() * (max -
 
 const stages: LeadStage[] = ["new","contacted","interested","bank_selected","stb_submitted","approved","declined","disbursed","closed_lost"];
 const products: ProductType[] = ["personal_loan","home_loan","business_loan","credit_card","loan_against_property"];
-const empTypes: EmploymentType[] = ["salaried","self_employed","business_owner"];
 const priorities: Priority[] = ["hot","warm","cold"];
 export const defaultLeadSources = ["Website","Google Ads","Facebook","Referral","Partner","Walk-in","IVR","WhatsApp","Email Campaign"];
 const leadSources = defaultLeadSources;
-const cities = ["Mumbai","Delhi","Bangalore","Hyderabad","Chennai","Pune","Kolkata","Ahmedabad","Jaipur","Lucknow"];
-const pinCodes: Record<string, string[]> = {
-  "Mumbai": ["400001","400050","400070"],
-  "Delhi": ["110001","110045","110085"],
-  "Bangalore": ["560001","560034","560078"],
-  "Hyderabad": ["500001","500032","500081"],
-  "Chennai": ["600001","600020","600096"],
-  "Pune": ["411001","411014","411038"],
-  "Kolkata": ["700001","700019","700064"],
-  "Ahmedabad": ["380001","380015","380059"],
-  "Jaipur": ["302001","302012","302033"],
-  "Lucknow": ["226001","226010","226025"],
+const cityData: Record<string, { state: string; pins: string[] }> = {
+  "Mumbai": { state: "Maharashtra", pins: ["400053", "400067", "400076", "400101"] },
+  "Thane": { state: "Maharashtra", pins: ["400601", "400607", "400615"] },
+  "Pune": { state: "Maharashtra", pins: ["411014", "411027", "411045", "411057"] },
+  "Nagpur": { state: "Maharashtra", pins: ["440010", "440022", "440034"] },
+  "Nashik": { state: "Maharashtra", pins: ["422005", "422009", "422013"] },
+  "New Delhi": { state: "Delhi", pins: ["110019", "110034", "110075", "110092"] },
+  "Gurugram": { state: "Haryana", pins: ["122001", "122002", "122018"] },
+  "Faridabad": { state: "Haryana", pins: ["121001", "121006", "121009"] },
+  "Noida": { state: "Uttar Pradesh", pins: ["201301", "201304", "201310"] },
+  "Ghaziabad": { state: "Uttar Pradesh", pins: ["201002", "201010", "201014"] },
+  "Lucknow": { state: "Uttar Pradesh", pins: ["226010", "226016", "226021"] },
+  "Kanpur": { state: "Uttar Pradesh", pins: ["208001", "208012", "208027"] },
+  "Bengaluru": { state: "Karnataka", pins: ["560034", "560066", "560078", "560102"] },
+  "Hyderabad": { state: "Telangana", pins: ["500032", "500049", "500072", "500081"] },
+  "Chennai": { state: "Tamil Nadu", pins: ["600020", "600042", "600096", "600119"] },
+  "Coimbatore": { state: "Tamil Nadu", pins: ["641004", "641018", "641035"] },
+  "Kochi": { state: "Kerala", pins: ["682016", "682024", "682030"] },
+  "Kolkata": { state: "West Bengal", pins: ["700019", "700064", "700091", "700156"] },
+  "Ahmedabad": { state: "Gujarat", pins: ["380015", "380054", "380059"] },
+  "Surat": { state: "Gujarat", pins: ["395007", "395009", "395017"] },
+  "Vadodara": { state: "Gujarat", pins: ["390007", "390015", "390020"] },
+  "Jaipur": { state: "Rajasthan", pins: ["302012", "302017", "302021"] },
+  "Indore": { state: "Madhya Pradesh", pins: ["452001", "452010", "452016"] },
+  "Bhopal": { state: "Madhya Pradesh", pins: ["462011", "462016", "462039"] },
+  "Chandigarh": { state: "Chandigarh", pins: ["160017", "160022", "160036"] },
+  "Patna": { state: "Bihar", pins: ["800001", "800014", "800020"] },
 };
-const stateMap: Record<string, string> = {
-  "Mumbai": "Maharashtra", "Pune": "Maharashtra", "Delhi": "Delhi",
-  "Bangalore": "Karnataka", "Hyderabad": "Telangana", "Chennai": "Tamil Nadu",
-  "Kolkata": "West Bengal", "Ahmedabad": "Gujarat", "Jaipur": "Rajasthan", "Lucknow": "Uttar Pradesh",
-};
-const companies = ["TCS","Infosys","Wipro","HCL Tech","Self","Reliance","Tata Motors","Bajaj Auto","Own Business","Freelancer"];
+const cities = Object.keys(cityData);
+const salariedEmployers = ["Tata Consultancy Services","Infosys Ltd","Wipro Ltd","HCL Technologies","Tech Mahindra","Larsen & Toubro","Reliance Retail","Maruti Suzuki India","Mahindra & Mahindra","Asian Paints","HDFC Life Insurance","ICICI Lombard","Bharti Airtel","Accenture India","Cognizant Technology Solutions","Capgemini India","Genpact India","Flipkart Internet","Apollo Hospitals","Indian Railways","BSNL","Hindustan Unilever","Titan Company","UltraTech Cement","Sun Pharmaceutical","Dr. Reddy's Laboratories","Concentrix India","Delhivery Ltd","Kendriya Vidyalaya Sangathan","Max Healthcare"];
+const selfEmployedProfiles = ["Chartered Accountant (Own Practice)","Consulting Physician (Own Clinic)","Freelance Software Consultant","Insurance & Mutual Fund Advisor","Architect (Own Practice)","Tax & GST Consultant","Coaching Centre Proprietor","Real Estate Consultant","Advocate (Own Practice)","Interior Designer (Freelance)"];
+const businessSuffixes = ["Traders","Enterprises","Textiles","Electricals","Motors","Medical Stores","Agro Foods","Hardware & Paints","Garments","Tours & Travels","General Stores","Steel Fabricators","Packaging Industries","Logistics"];
+const mobilePrefixes = ["98","99","97","96","95","93","91","90","89","88","87","86","84","82","81","80","79","78","77","76","75","73","70","63","62"];
+const emailDomains = ["gmail.com","gmail.com","gmail.com","gmail.com","yahoo.co.in","outlook.com","rediffmail.com","hotmail.com"];
+const connectedCallNotes = [
+  "Spoke to customer, needs funds for daughter's wedding in February. Will share salary slips by evening.",
+  "Comparing our offer with a top-up from existing bank. Wants rate below 11.5%. Call back tomorrow after 6 PM.",
+  "Explained tenure options and EMI. Comfortable with 48 months. PAN and Aadhaar received on WhatsApp.",
+  "Customer was in a meeting, asked to call again after 4 PM.",
+  "Wants balance transfer of existing personal loan plus top-up. Requested loan statement from current lender.",
+  "Salary credited to HDFC Bank account. Last 6 months' bank statement still pending.",
+  "Confirmed interest and explained the consent SMS. Waiting for customer to confirm.",
+  "Medical requirement, needs disbursal within a week. Marked as priority.",
+  "Travelling this week, asked to reconnect on Monday morning.",
+  "Discussed processing fee and foreclosure charges. Will discuss with spouse and confirm.",
+  "Funds required for business expansion. GST returns and 2 years' ITR requested.",
+  "Home renovation requirement. Customer asked for EMI under ₹18,000 — shared 60-month option.",
+];
+const notConnectedCallNotes = [
+  "Ringing, no answer. Second attempt today.",
+  "Number busy, will retry in the evening slot.",
+  "Phone switched off. Sent introduction message on WhatsApp.",
+  "Call disconnected after two rings.",
+  "Not reachable, out of coverage area. Retry tomorrow at 11 AM.",
+];
+const followUpNotes = [
+  "Collect last 3 months' salary slips and Form 16",
+  "Confirm upload of 6 months' bank statement",
+  "Update customer on sanction status from lender",
+  "Reconfirm loan amount and tenure",
+  "Collect address proof (rent agreement or electricity bill)",
+  "Callback as requested, evening slot",
+];
+const roundTo = (n: number, step: number) => Math.max(step, Math.round(n / step) * step);
 const newDispositions: DispositionType[] = ["hot_follow_up","warm_follow_up","cold_follow_up","document_follow_up","callback_requested","number_busy","no_response","switched_off","already_has_loan","does_not_need","stb_qualified","pan_not_available","income_proof_not_ready"];
 
-function generatePAN() {
+function generatePAN(surname: string) {
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  return Array.from({length:5},()=>letters[randomInt(0,25)]).join("") + randomInt(1000,9999) + letters[randomInt(0,25)];
+  // Individual PAN: 3 letters + "P" + surname initial + 4 digits + check letter.
+  return Array.from({length:3},()=>letters[randomInt(0,25)]).join("") + "P" + surname[0].toUpperCase() + randomInt(1000,9999) + letters[randomInt(0,25)];
 }
 
 function daysAgo(d: number) {
@@ -167,8 +212,25 @@ function generateLeads(): Lead[] {
     // strong income so it passes every active partner's BRE thresholds —
     // guarantees eligible leads exist in every agent/team for demos.
     const isPrime = i % 3 === 0;
-    const income = isPrime ? randomInt(60000, 180000) : randomInt(15000, 200000);
-    const obligations = isPrime ? randomInt(0, Math.round(income * 0.3)) : randomInt(0, Math.round(income * 0.4));
+    const nameParts = name.split(" ");
+    const firstName = nameParts[0];
+    const surname = nameParts[nameParts.length - 1];
+    const employmentType: EmploymentType = i % 5 < 3 ? "salaried" : i % 5 === 3 ? "self_employed" : "business_owner";
+    const companyName = employmentType === "salaried"
+      ? randomFrom(salariedEmployers)
+      : employmentType === "self_employed"
+        ? randomFrom(selfEmployedProfiles)
+        : `${surname} ${randomFrom(businessSuffixes)}`;
+    const income = roundTo(isPrime ? randomInt(60000, 180000) : randomInt(18000, 160000), 500);
+    const obligations = Math.floor((isPrime ? randomInt(0, Math.round(income * 0.3)) : randomInt(0, Math.round(income * 0.4))) / 100) * 100;
+    const productType = randomFrom(products);
+    const loanAmount = productType === "home_loan" || productType === "loan_against_property"
+      ? roundTo(income * randomInt(40, 70), 100000)
+      : productType === "credit_card"
+        ? roundTo(income * randomInt(2, 4), 10000)
+        : productType === "business_loan"
+          ? roundTo(income * randomInt(12, 30), 50000)
+          : roundTo(income * randomInt(8, 20), 25000);
     const foir = Math.round((obligations / income) * 100);
     // Round-robin across every stage so each module shows all statuses.
     const stage = stages[i % stages.length];
@@ -176,8 +238,8 @@ function generateLeads(): Lead[] {
     const agentIdx = (i % agents.length) + 1;
     const agent = agents[agentIdx - 1];
     const teamId = agent.teamId;
-    const mobile = `98${randomInt(10000000, 99999999)}`;
-    const pan = generatePAN();
+    const mobile = `${randomFrom(mobilePrefixes)}${randomInt(10000000, 99999999)}`;
+    const pan = generatePAN(surname);
     const allocDays = randomInt(1, 60);
     const lastActivityDays = randomInt(0, Math.min(allocDays, 14));
     const creditScore = isPrime ? randomInt(740, 830) : randomInt(550, 850);
@@ -185,18 +247,21 @@ function generateLeads(): Lead[] {
     const source = randomFrom(leadSources);
 
 
-    const callLogs = Array.from({ length: randomInt(1, 5) }, (_, ci) => ({
+    const callLogs = Array.from({ length: randomInt(1, 5) }, (_, ci) => {
+      const connected = rand() > 0.3;
+      return {
       id: `call-${i}-${ci}`,
       timestamp: daysAgo(randomInt(0, allocDays)),
-      outcome: (rand() > 0.3 ? "connected" : "not_connected") as "connected" | "not_connected",
-      duration: rand() > 0.3 ? randomInt(30, 600) : 0,
+      outcome: (connected ? "connected" : "not_connected") as "connected" | "not_connected",
+      duration: connected ? randomInt(45, 540) : 0,
       disposition: disp,
-      notes: ["Discussed loan options", "Customer busy, will call back", "Interested in PL", "Documents requested", "Not reachable"][ci % 5],
+      notes: connected ? connectedCallNotes[(i + ci * 5) % connectedCallNotes.length] : notConnectedCallNotes[(i + ci) % notConnectedCallNotes.length],
       agentId: `agent-${agentIdx}`,
       agentName: agents[agentIdx - 1].name,
       nextAction: (["follow_up", "stb", "close", "none"] as const)[ci % 4],
       followUpDate: ci % 4 === 0 ? daysAgo(-randomInt(1, 7)) : null,
-    }));
+      };
+    });
 
     // Deterministic spread of overdue / today / upcoming / completed follow-ups so
     // every agent, team and the org view always demonstrate each bucket.
@@ -228,7 +293,7 @@ function generateLeads(): Lead[] {
         scheduledAt: when.toISOString(),
         type: (["call", "document_collection", "stb_follow_up"] as const)[(i + fi) % 3],
         status: plan.status,
-        notes: ["Follow up on documentation", "Confirm income proof", "Share sanction letter update", "Reconfirm interest"][(i + fi) % 4],
+        notes: followUpNotes[(i + fi) % followUpNotes.length],
         subType: fi === 0 ? "hot_follow_up" : undefined,
       };
     });
@@ -237,10 +302,10 @@ function generateLeads(): Lead[] {
 
     const existingLoans = Array.from({ length: randomInt(0, 3) }, (_, li) => ({
       id: `loan-${i}-${li}`,
-      bankName: randomFrom(["SBI", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak"]),
+      bankName: randomFrom(["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "IDFC FIRST Bank", "Bajaj Finance"]),
       loanType: randomFrom(["Personal Loan", "Home Loan", "Car Loan", "Credit Card"]),
-      outstandingAmount: randomInt(50000, 2000000),
-      emi: randomInt(3000, 50000),
+      outstandingAmount: roundTo(randomInt(50000, 2000000), 1000),
+      emi: roundTo(randomInt(3000, 50000), 50),
       tenure: randomInt(6, 60),
     }));
 
@@ -257,7 +322,7 @@ function generateLeads(): Lead[] {
     const submissionStages = ["stb_submitted", "approved", "disbursed", "declined"];
     const partner = lendingPartners[i % lendingPartners.length];
     const submittedDays = randomInt(1, 15);
-    const sanction = randomInt(100000, 1500000);
+    const sanction = roundTo(Math.min(loanAmount, randomInt(100000, 1500000)), 10000);
     // Leads sitting in stb_submitted alternate between "submitted" and "under_review"
     // so the partner pipeline shows the full status ladder.
     const stbStatus: STBStatus =
@@ -274,13 +339,13 @@ function generateLeads(): Lead[] {
       status: stbStatus,
       approvedAmount: stbStatus === "approved" || stbStatus === "disbursed" ? sanction : null,
       sanctionAmount: stbStatus === "approved" || stbStatus === "disbursed" ? sanction : null,
-      disbursedAmount: stbStatus === "disbursed" ? Math.round(sanction * 0.95) : null,
+      disbursedAmount: stbStatus === "disbursed" ? roundTo(sanction * 0.98, 100) : null,
       disbursementDate: stbStatus === "disbursed" ? daysAgo(randomInt(1, 5)) : null,
       remarks: stbStatus === "declined"
-        ? "Declined by partner credit policy"
+        ? "Declined under lender credit policy"
         : stbStatus === "under_review"
-          ? "Under credit review with partner"
-          : "Application processed",
+          ? "Credit appraisal in progress with lender"
+          : "Application logged in with lender",
       integrationType: partner.integrationType,
       applicationRef: `${partner.name.split(" ")[0].toUpperCase()}-${100000 + i}`,
       decisionReasons: stbStatus === "declined" ? ["Credit score below partner cut-off", "High existing obligations"] : undefined,
@@ -292,15 +357,22 @@ function generateLeads(): Lead[] {
         source: "partner_api" as const,
         actorName: partner.name,
         sanctionAmount: stbStatus === "approved" || stbStatus === "disbursed" ? sanction : null,
-        disbursedAmount: stbStatus === "disbursed" ? Math.round(sanction * 0.95) : null,
+        disbursedAmount: stbStatus === "disbursed" ? roundTo(sanction * 0.98, 100) : null,
       }],
     }] : [];
 
 
-    const noteTexts = ["Initial contact made", "Customer interested in PL ₹5L", "Documents collection pending", "Bureau pulled - score 720", "Submitted to HDFC"];
+    const noteTexts = [
+      "Customer prefers calls after 6 PM on weekdays.",
+      "Salary account with HDFC Bank. Stable employer, 4+ years in current job.",
+      "Co-applicant (spouse) income can be clubbed if a higher amount is needed.",
+      "KYC documents received and verified against PAN.",
+      "Asked for part-prepayment option without charges.",
+      "Existing personal loan closes in 3 months, obligations will reduce.",
+    ];
     const leadNotes = Array.from({ length: randomInt(0, 3) }, (_, ni) => ({
       id: `note-${i}-${ni}`,
-      text: noteTexts[ni % noteTexts.length],
+      text: noteTexts[(i + ni) % noteTexts.length],
       createdAt: daysAgo(randomInt(0, allocDays)),
       agentId: `agent-${agentIdx}`,
       agentName: agents[agentIdx - 1].name,
@@ -310,19 +382,19 @@ function generateLeads(): Lead[] {
       id: `lead-${i + 1}`,
       name,
       mobile,
-      email: `${name.split(" ")[0].toLowerCase()}${i + 1}@email.com`,
+      email: `${firstName.toLowerCase()}${i % 3 === 0 ? "" : "."}${surname.toLowerCase()}${i % 4 === 0 ? "" : randomInt(71, 99)}@${randomFrom(emailDomains)}`,
       pan: maskPan(pan),
       dob: `${1970 + randomInt(0, 35)}-${String(randomInt(1, 12)).padStart(2, "0")}-${String(randomInt(1, 28)).padStart(2, "0")}`,
       city,
-      state: stateMap[city] || "Maharashtra",
-      pinCode: randomFrom(pinCodes[city] || ["400001"]),
-      companyName: randomFrom(companies),
-      employmentType: randomFrom(empTypes),
+      state: cityData[city].state,
+      pinCode: randomFrom(cityData[city].pins),
+      companyName,
+      employmentType,
       monthlyIncome: income,
       existingObligations: obligations,
       foir,
-      productType: randomFrom(products),
-      loanAmount: randomInt(50000, 5000000),
+      productType,
+      loanAmount,
       stage,
       disposition: disp,
       priority: "cold" as Priority, // will be recalculated by engine
@@ -392,18 +464,18 @@ export const mockNotifications: Notification[] = [
   { id: "n-13", type: "lead_expiry", title: "Team Leads Expiring", message: "3 team leads expiring within 48 hours", timestamp: daysAgo(0), read: false, scope: "team", teamId: "team-1", clickTarget: "/group-leads" },
   { id: "n-14", type: "stb_status_update", title: "STB Approved", message: "ICICI Bank approved loan for Fatima Begum — agent: Rahul Jain", timestamp: daysAgo(0), read: true, leadId: "lead-8", scope: "team", teamId: "team-1" },
   // Org / cluster-head-scoped
-  { id: "n-15", type: "agent_not_logged_in", title: "Agent Not Logged In", message: "Agent Ravi Kumar (Beta Force) has not logged in today", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/staff-management" },
-  { id: "n-16", type: "nc_escalation", title: "Team Missed F/U Threshold", message: "Alpha Squad has exceeded 10 missed follow-ups this week", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/org-follow-ups" },
+  { id: "n-15", type: "agent_not_logged_in", title: "Agent Not Logged In", message: "Agent Ravi Kumar (Mumbai Retail Lending) has not logged in today", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/staff-management" },
+  { id: "n-16", type: "nc_escalation", title: "Team Missed F/U Threshold", message: "Delhi NCR Personal Loans has exceeded 10 missed follow-ups this week", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/org-follow-ups" },
   { id: "n-17", type: "stb_status_update", title: "Group STB Update", message: "Bajaj Finserv declined loan for Manoj Tiwari — Manager: Vikram Mehta, Agent: Meera Patel", timestamp: daysAgo(0), read: false, leadId: "lead-15", scope: "org" },
   { id: "n-18", type: "lead_reassigned", title: "Override Confirmation", message: "You overrode a Closed/Lost disposition on lead Arjun Rao — lead moved to Contacted", timestamp: daysAgo(1), read: true, leadId: "lead-9", scope: "org" },
   { id: "n-19", type: "agent_not_logged_in", title: "Manager Not Logged In", message: "Manager Anjali Kapoor has not logged in today", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/staff-management" },
-  { id: "n-20", type: "nc_escalation", title: "Consent Risk Alert", message: "3 leads contacted without consent in South Zone", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/audit-trail" },
+  { id: "n-20", type: "nc_escalation", title: "Consent Risk Alert", message: "3 leads contacted without consent in Mumbai Retail Lending", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/audit-trail" },
   // Admin / data-admin-scoped
   { id: "n-21", type: "new_allocation", title: "Unallocated Pool Alert", message: "22 leads from Partner source remain unallocated for 48 hours", timestamp: daysAgo(0), read: false, scope: "admin", clickTarget: "/admin/allocation" },
   { id: "n-22", type: "stb_status_update", title: "Stale STB Pool", message: "5 STB submissions pending >7 days across organisation", timestamp: daysAgo(0), read: false, scope: "admin", clickTarget: "/admin/pools" },
-  { id: "n-23", type: "config_changed", title: "Config Change Logged", message: "Allocation mode changed from Manual to Round Robin by CH Admin", timestamp: daysAgo(0), read: true, scope: "admin", clickTarget: "/audit-trail" },
+  { id: "n-23", type: "config_changed", title: "Config Change Logged", message: "Allocation mode changed from Manual to Round Robin by Rohit Kapoor", timestamp: daysAgo(0), read: true, scope: "admin", clickTarget: "/audit-trail" },
   { id: "n-24", type: "lead_reassigned", title: "Staff Deactivated", message: "Agent Karan Singh deactivated. 12 leads need reassignment.", timestamp: daysAgo(1), read: true, scope: "admin", clickTarget: "/admin/staff" },
-  { id: "n-25", type: "batch_uploaded", title: "Batch Uploaded", message: "Google_Ads_Apr14.csv uploaded — 238 valid rows awaiting allocation", timestamp: daysAgo(0), read: false, scope: "admin", clickTarget: "/admin/upload" },
+  { id: "n-25", type: "batch_uploaded", title: "Batch Uploaded", message: "RupeeQ_PL_GoogleAds_Dec18.csv uploaded — 238 valid rows awaiting allocation", timestamp: daysAgo(0), read: false, scope: "admin", clickTarget: "/admin/upload" },
 ];
 
 import type { UserRole } from "@/types/lms";
@@ -420,10 +492,10 @@ export function getNotificationsForRole(role: UserRole, agentId: string, teamId:
 
 // Performance mock data
 export const performanceData = [
-  { month: "Nov 2025", allocated: 22, contacted: 18, contactRate: 82, stbCount: 8, stbRate: 36, approved: 5, disbursedCount: 3, disbursedAmount: 1500000, followUpCompliance: 88 },
-  { month: "Dec 2025", allocated: 25, contacted: 21, contactRate: 84, stbCount: 10, stbRate: 40, approved: 6, disbursedCount: 4, disbursedAmount: 2200000, followUpCompliance: 91 },
-  { month: "Jan 2026", allocated: 20, contacted: 17, contactRate: 85, stbCount: 7, stbRate: 35, approved: 4, disbursedCount: 3, disbursedAmount: 1800000, followUpCompliance: 85 },
-  { month: "Feb 2026", allocated: 28, contacted: 24, contactRate: 86, stbCount: 12, stbRate: 43, approved: 7, disbursedCount: 5, disbursedAmount: 2800000, followUpCompliance: 92 },
-  { month: "Mar 2026", allocated: 30, contacted: 26, contactRate: 87, stbCount: 14, stbRate: 47, approved: 9, disbursedCount: 6, disbursedAmount: 3500000, followUpCompliance: 94 },
-  { month: "Apr 2026", allocated: 18, contacted: 15, contactRate: 83, stbCount: 6, stbRate: 33, approved: 3, disbursedCount: 2, disbursedAmount: 1200000, followUpCompliance: 90 },
+  { month: "Jul 2026", allocated: 22, contacted: 18, contactRate: 82, stbCount: 8, stbRate: 36, approved: 5, disbursedCount: 3, disbursedAmount: 1500000, followUpCompliance: 88 },
+  { month: "Aug 2026", allocated: 25, contacted: 21, contactRate: 84, stbCount: 10, stbRate: 40, approved: 6, disbursedCount: 4, disbursedAmount: 2200000, followUpCompliance: 91 },
+  { month: "Sep 2026", allocated: 20, contacted: 17, contactRate: 85, stbCount: 7, stbRate: 35, approved: 4, disbursedCount: 3, disbursedAmount: 1800000, followUpCompliance: 85 },
+  { month: "Oct 2026", allocated: 28, contacted: 24, contactRate: 86, stbCount: 12, stbRate: 43, approved: 7, disbursedCount: 5, disbursedAmount: 2800000, followUpCompliance: 92 },
+  { month: "Nov 2026", allocated: 30, contacted: 26, contactRate: 87, stbCount: 14, stbRate: 47, approved: 9, disbursedCount: 6, disbursedAmount: 3500000, followUpCompliance: 94 },
+  { month: "Dec 2026", allocated: 18, contacted: 15, contactRate: 83, stbCount: 6, stbRate: 33, approved: 3, disbursedCount: 2, disbursedAmount: 1200000, followUpCompliance: 90 },
 ];

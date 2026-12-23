@@ -11,7 +11,8 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserRole } from "@/types/lms";
 import { useAuth } from "@/contexts/AuthContext";
-import logoUrl from "@/assets/logo.png";
+import logoAsset from "@/assets/rupeeq-logo.png.asset.json";
+import markAsset from "@/assets/rupeeq-mark.png.asset.json";
 
 const agentNav = [
   { title: "Dashboard", url: "/app", icon: LayoutDashboard },
@@ -87,18 +88,8 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="p-4">
         {!collapsed && (
-          <div className="flex items-center gap-2 mb-4">
-            <div className="h-8 w-8 rounded-lg bg-white flex items-center justify-center overflow-hidden ring-1 ring-sidebar-border shadow-sm">
-              <img src={logoUrl} alt="Smart LMS logo" className="h-5 w-5 object-contain" />
-            </div>
-            <span className="font-semibold text-lg text-sidebar-foreground">Smart LMS</span>
-          </div>
-        )}
-        {collapsed && (
-          <div className="flex justify-center mb-2">
-            <div className="h-8 w-8 rounded-lg bg-white flex items-center justify-center overflow-hidden ring-1 ring-sidebar-border shadow-sm">
-              <img src={logoUrl} alt="Smart LMS logo" className="h-5 w-5 object-contain" />
-            </div>
+          <div className="flex items-center mb-4">
+            <img src={logoAsset.url} alt="RupeeQ" width={319} height={102} className="h-8 w-auto" />
           </div>
         )}
         {!collapsed && (

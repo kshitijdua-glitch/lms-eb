@@ -51,7 +51,7 @@ const AgentManagementPage = () => {
           <DialogHeader><DialogTitle>Add New Agent</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div><Label>Full Name</Label><Input placeholder="Agent name" /></div>
-            <div><Label>Email</Label><Input type="email" placeholder="agent@lms.com" /></div>
+            <div><Label>Email</Label><Input type="email" placeholder="agent@rupeeq.com" /></div>
             <div><Label>Phone</Label><Input placeholder="10-digit mobile" /></div>
             <div><Label>Team</Label><Select><SelectTrigger><SelectValue placeholder="Select team" /></SelectTrigger><SelectContent>{teams.map(t => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select></div>
           </div>

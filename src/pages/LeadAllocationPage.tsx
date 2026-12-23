@@ -33,11 +33,11 @@ type BatchRow = {
 };
 
 const unallocatedBatches: BatchRow[] = [
-  { id: "batch-1", batchName: "Google_Ads_Apr14", fileName: "Google_Ads_Apr14.csv", uploadDate: "2026-04-14", source: "Google Ads", product: "Personal Loan", count: 238, status: "awaiting_allocation" },
-  { id: "batch-2", batchName: "Partner_Leads_Q1", fileName: "Partner_Leads_Q1.xlsx", uploadDate: "2026-04-13", source: "Partner", product: "Home Loan", count: 85, status: "awaiting_allocation" },
-  { id: "batch-3", batchName: "FB_Campaign_Mar", fileName: "FB_Campaign_Mar.csv", uploadDate: "2026-04-12", source: "Facebook", product: "Personal Loan", count: 42, status: "partially_allocated" },
-  { id: "batch-4", batchName: "IVR_Apr_Week2", fileName: "IVR_Apr_Week2.csv", uploadDate: "2026-04-11", source: "IVR", product: "Credit Card", count: 18, status: "awaiting_allocation" },
-  { id: "batch-5", batchName: "Website_Organic_Apr", fileName: "Website_Organic_Apr.xlsx", uploadDate: "2026-04-10", source: "Website", product: "Business Loan", count: 31, status: "awaiting_allocation" },
+  { id: "batch-1", batchName: "RupeeQ_PL_GoogleAds_Dec18", fileName: "RupeeQ_PL_GoogleAds_Dec18.csv", uploadDate: "2026-12-14", source: "Google Ads", product: "Personal Loan", count: 238, status: "awaiting_allocation" },
+  { id: "batch-2", batchName: "Partner_HL_Leads_Q3", fileName: "Partner_HL_Leads_Q3.xlsx", uploadDate: "2026-12-13", source: "Partner", product: "Home Loan", count: 85, status: "awaiting_allocation" },
+  { id: "batch-3", batchName: "Meta_PL_Campaign_Nov", fileName: "Meta_PL_Campaign_Nov.csv", uploadDate: "2026-12-12", source: "Facebook", product: "Personal Loan", count: 42, status: "partially_allocated" },
+  { id: "batch-4", batchName: "IVR_CC_Dec_Week2", fileName: "IVR_CC_Dec_Week2.csv", uploadDate: "2026-12-11", source: "IVR", product: "Credit Card", count: 18, status: "awaiting_allocation" },
+  { id: "batch-5", batchName: "Website_BL_Organic_Dec", fileName: "Website_BL_Organic_Dec.xlsx", uploadDate: "2026-12-10", source: "Website", product: "Business Loan", count: 31, status: "awaiting_allocation" },
 ];
 
 const statusLabels: Record<BatchRow["status"], string> = {
