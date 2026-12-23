@@ -136,7 +136,7 @@ const ConfigPage = () => {
                       <TableCell className="font-medium">{lp.name}</TableCell>
                       <TableCell>{lp.minCreditScore}</TableCell>
                       <TableCell>{lp.maxFoir}%</TableCell>
-                      <TableCell>₹{lp.minIncome.toLocaleString()}</TableCell>
+                      <TableCell>₹{lp.minIncome.toLocaleString("en-IN")}</TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1 max-w-[260px]">
                           {lp.products.map(p => <Badge key={p} variant="outline" className="text-[10px]">{getProductLabel(p)}</Badge>)}

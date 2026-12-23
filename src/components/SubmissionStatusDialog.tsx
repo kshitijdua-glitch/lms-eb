@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { formatDateTime } from "@/lib/format";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -184,7 +185,7 @@ export function SubmissionStatusDialog({ submission, onOpenChange }: Props) {
                   {[...(submission.statusHistory ?? [])].reverse().map((h, i) => (
                     <li key={`${h.at}-${i}`} className="text-[11px] text-muted-foreground">
                       <span className="font-medium text-foreground">{STB_STATUS_LABELS[h.status]}</span>{" "}
-                      · {new Date(h.at).toLocaleString()} · {h.note}
+                      · {formatDateTime(h.at)} · {h.note}
                     </li>
                   ))}
                 </ul>

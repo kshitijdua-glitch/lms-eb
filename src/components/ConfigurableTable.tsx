@@ -134,7 +134,7 @@ export function ConfigurableTable<T>({
                     onClick={() => onRowClick?.(item, absoluteIndex)}
                   >
                     {visibleColumns.map(col => (
-                      <TableCell key={col.id}>{col.render(item, absoluteIndex)}</TableCell>
+                      <TableCell key={col.id} className="whitespace-nowrap">{col.render(item, absoluteIndex)}</TableCell>
                     ))}
                   </TableRow>
                 );

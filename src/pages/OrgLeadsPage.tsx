@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { formatDate, leadCode } from "@/lib/format";
 import { useNavigate } from "react-router-dom";
 import { leads, agents, teams, getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
 import { Input } from "@/components/ui/input";
@@ -61,7 +62,7 @@ const OrgLeadsPage = () => {
 
   const filtered = useMemo(() => {
     return leads.filter(l => {
-      if (search && !l.name.toLowerCase().includes(search.toLowerCase()) && !l.id.includes(search)) return false;
+      if (search && !l.name.toLowerCase().includes(search.toLowerCase()) && !l.id.includes(search) && !leadCode(l.id).toLowerCase().includes(search.toLowerCase())) return false;
       if (managerFilter !== "all") {
         const mgr = managers.find(m => m.id === managerFilter);
         if (!mgr || !mgr.teams.includes(l.assignedTeamId)) return false;
@@ -116,7 +117,7 @@ const OrgLeadsPage = () => {
       const hasMissed = lead.followUps.some(f => f.status === "missed");
       const nextFU = lead.followUps.find(f => f.status === "pending");
       return hasMissed ? <Badge variant="destructive" className="text-[10px]">Missed</Badge>
-        : nextFU ? <span className="text-xs text-muted-foreground">{new Date(nextFU.scheduledAt).toLocaleDateString()}</span>
+        : nextFU ? <span className="text-xs text-muted-foreground">{formatDate(nextFU.scheduledAt)}</span>
         : <span className="text-xs text-muted-foreground">—</span>;
     }},
     { id: "days", label: "Days", headerClassName: "text-right", render: (lead) => {
@@ -124,7 +125,7 @@ const OrgLeadsPage = () => {
       return <span className={`text-right text-sm font-medium ${d <= 3 ? "text-success" : d <= 7 ? "text-warning" : "text-destructive"}`}>{d}d</span>;
     }},
     { id: "city", label: "City", defaultVisible: false, render: (lead) => <span className="text-xs">{lead.city}</span> },
-    { id: "income", label: "Income", defaultVisible: false, render: (lead) => <span className="text-xs">₹{lead.monthlyIncome.toLocaleString()}</span> },
+    { id: "income", label: "Income", defaultVisible: false, render: (lead) => <span className="text-xs">₹{lead.monthlyIncome.toLocaleString("en-IN")}</span> },
     { id: "priority", label: "Priority", defaultVisible: false, render: (lead) => <Badge variant={lead.priority === "hot" ? "destructive" : lead.priority === "warm" ? "default" : "secondary"} className="text-xs">{lead.priority}</Badge> },
   ];
 

@@ -163,7 +163,7 @@ const PartnersPage = () => {
                   </TableCell>
                   <TableCell>{lp.minCreditScore}</TableCell>
                   <TableCell>{lp.maxFoir}%</TableCell>
-                  <TableCell>₹{lp.minIncome.toLocaleString()}</TableCell>
+                  <TableCell>₹{lp.minIncome.toLocaleString("en-IN")}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Switch

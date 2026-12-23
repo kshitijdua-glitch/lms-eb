@@ -1,4 +1,5 @@
 import { leads, agents, teams, getDispositionLabel, getProductLabel } from "@/data/mockData";
+import { formatDateTime, followUpTypeLabel } from "@/lib/format";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -78,8 +79,8 @@ const GroupFollowUpsPage = () => {
     { id: "lead", label: "Lead", render: (f) => <span className="font-medium text-sm">{f.leadName}</span> },
     { id: "agent", label: "Agent", render: (f) => <span className="text-xs text-muted-foreground">{agents.find(a => a.id === f.assignedAgentId)?.name}</span> },
     { id: "team", label: "Team", render: (f) => <span className="text-xs text-muted-foreground">{teams.find(t => t.id === f.assignedTeamId)?.name || "—"}</span> },
-    { id: "type", label: "Type", render: (f) => <span className="text-sm capitalize">{f.type.replace(/_/g, " ")}</span> },
-    { id: "scheduled", label: "Scheduled", render: (f) => <span className="text-sm text-muted-foreground">{new Date(f.scheduledAt).toLocaleString()}</span> },
+    { id: "type", label: "Type", render: (f) => <span className="text-sm capitalize">{followUpTypeLabel(f.type)}</span> },
+    { id: "scheduled", label: "Scheduled", render: (f) => <span className="text-sm text-muted-foreground">{formatDateTime(f.scheduledAt)}</span> },
     { id: "status", label: "Status", render: (f) => { const s = getFollowUpStatus(f.scheduledAt, f.status); return <Badge variant={s.variant} className="text-xs">{s.label}</Badge>; }},
     { id: "priority", label: "Priority", render: (f) => <Badge variant={f.priority === "hot" ? "destructive" : f.priority === "warm" ? "default" : "secondary"} className="text-xs">{f.priority}</Badge> },
     { id: "retry", label: "Retry", render: (f) => (

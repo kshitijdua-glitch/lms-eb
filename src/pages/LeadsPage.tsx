@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { formatDate, leadCode } from "@/lib/format";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { leads, getLeadsForAgent, getDispositionLabel, getStageLabel, getProductLabel } from "@/data/mockData";
 import { useRole } from "@/contexts/RoleContext";
@@ -59,7 +60,7 @@ const LeadsPage = () => {
 
   const filtered = useMemo(() => {
     return allLeads.filter(l => {
-      if (search && !l.name.toLowerCase().includes(search.toLowerCase()) && !l.id.includes(search)) return false;
+      if (search && !l.name.toLowerCase().includes(search.toLowerCase()) && !l.id.includes(search) && !leadCode(l.id).toLowerCase().includes(search.toLowerCase())) return false;
       if (stageFilter !== "all" && l.stage !== stageFilter) return false;
       if (productFilter !== "all" && l.productType !== productFilter) return false;
       if (sourceFilter !== "all" && l.leadSource !== sourceFilter) return false;
@@ -103,7 +104,7 @@ const LeadsPage = () => {
         </div>
         <div className="flex flex-col">
           <span className="font-medium text-sm leading-tight">{lead.name}</span>
-          <span className="text-[11px] text-muted-foreground">{lead.id}</span>
+          <span className="text-[11px] text-muted-foreground tabular-nums">{leadCode(lead.id)}</span>
         </div>
       </div>
     )},
@@ -116,17 +117,17 @@ const LeadsPage = () => {
       const hasMissed = lead.followUps.some(f => f.status === "missed");
       const nextFU = lead.followUps.find(f => f.status === "pending");
       return hasMissed ? <Badge variant="destructive" className="text-[10px]">Missed</Badge>
-        : nextFU ? <span className="text-xs text-muted-foreground">{new Date(nextFU.scheduledAt).toLocaleDateString()}</span>
+        : nextFU ? <span className="text-xs text-muted-foreground">{formatDate(nextFU.scheduledAt)}</span>
         : <span className="text-xs text-muted-foreground">—</span>;
     }},
-    { id: "lastActivity", label: "Last Activity", render: (lead) => <span className="text-sm text-muted-foreground">{new Date(lead.lastActivityAt).toLocaleDateString()}</span> },
+    { id: "lastActivity", label: "Last Activity", render: (lead) => <span className="text-sm text-muted-foreground">{formatDate(lead.lastActivityAt)}</span> },
     { id: "days", label: "Aging", headerClassName: "text-right", render: (lead) => {
       const days = Math.floor((Date.now() - new Date(lead.lastActivityAt).getTime()) / 86400000);
       return <span className={`text-right text-sm font-medium ${agingColor(days)}`}>{days}d</span>;
     }},
     { id: "city", label: "City", defaultVisible: false, render: (lead) => <span className="text-xs">{lead.city}</span> },
-    { id: "income", label: "Income", defaultVisible: false, render: (lead) => <span className="text-xs">₹{lead.monthlyIncome.toLocaleString()}</span> },
-    { id: "loanAmount", label: "Loan Amt", defaultVisible: false, render: (lead) => <span className="text-xs">₹{lead.loanAmount.toLocaleString()}</span> },
+    { id: "income", label: "Income", defaultVisible: false, render: (lead) => <span className="text-xs">₹{lead.monthlyIncome.toLocaleString("en-IN")}</span> },
+    { id: "loanAmount", label: "Loan Amt", defaultVisible: false, render: (lead) => <span className="text-xs">₹{lead.loanAmount.toLocaleString("en-IN")}</span> },
     { id: "creditScore", label: "Credit Score", defaultVisible: false, render: (lead) => <span className="text-xs">{lead.creditScore || "—"}</span> },
     { id: "priority", label: "Priority", defaultVisible: false, render: (lead) => <Badge variant={lead.priority === "hot" ? "destructive" : lead.priority === "warm" ? "default" : "secondary"} className="text-xs">{lead.priority}</Badge> },
   ];
@@ -189,7 +190,7 @@ const LeadsPage = () => {
 
               >
                 {s === "all" ? "All" : getStageLabel(s as any)}
-                <Badge variant="secondary" className="ml-2 text-[10px] px-1.5 py-0 h-4 bg-background/20">{count}</Badge>
+                <Badge variant="secondary" className="ml-2 text-[10px] px-1.5 py-0 h-4 leading-4 border-transparent bg-foreground/10 text-current">{count}</Badge>
               </TabsTrigger>
             );
           })}

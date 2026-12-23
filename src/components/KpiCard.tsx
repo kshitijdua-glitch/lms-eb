@@ -64,9 +64,9 @@ export function KpiCard({
       }
     >
       <CardContent className="p-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground truncate">{label}</span>
-          {Icon && <Icon className={cn("h-4 w-4 shrink-0", toneText[tone])} aria-hidden />}
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-xs font-medium text-muted-foreground leading-4">{label}</span>
+          {Icon && <Icon className={cn("h-4 w-4 shrink-0 mt-px", toneText[tone])} aria-hidden />}
         </div>
         <div className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{value}</div>
         <div className="mt-1 flex items-center gap-1.5 min-h-[18px]">

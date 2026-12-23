@@ -1,4 +1,5 @@
 import { leads, agents, lendingPartners, getDispositionLabel, getStageLabel, performanceData } from "@/data/mockData";
+import { formatDateTime } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ const ReportsPage = () => {
   })));
 
   const columns: ColumnDef<AuditRow>[] = [
-    { id: "timestamp", label: "Timestamp", render: (r) => <span className="text-sm text-muted-foreground">{new Date(r.timestamp).toLocaleString()}</span> },
+    { id: "timestamp", label: "Timestamp", render: (r) => <span className="text-sm text-muted-foreground">{formatDateTime(r.timestamp)}</span> },
     { id: "agent", label: "Agent", render: (r) => <span className="text-sm">{r.agentName}</span> },
     { id: "action", label: "Action", render: () => <Badge variant="outline" className="text-xs">Call Logged</Badge> },
     { id: "lead", label: "Lead", render: (r) => <span className="text-sm font-medium">{r.leadName}</span> },

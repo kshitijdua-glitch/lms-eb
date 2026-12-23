@@ -50,9 +50,9 @@ export function evaluatePartner(
   if (lead.monthlyIncome != null) {
     if (lead.monthlyIncome < partner.minIncome) {
       eligible = false;
-      reasons.push(`Rejected: income ₹${lead.monthlyIncome.toLocaleString()} below ₹${partner.minIncome.toLocaleString()}`);
+      reasons.push(`Rejected: income ₹${lead.monthlyIncome.toLocaleString("en-IN")} below ₹${partner.minIncome.toLocaleString("en-IN")}`);
     } else {
-      reasons.push(`Eligible: income ≥ ₹${partner.minIncome.toLocaleString()}`);
+      reasons.push(`Eligible: income ≥ ₹${partner.minIncome.toLocaleString("en-IN")}`);
     }
   }
 

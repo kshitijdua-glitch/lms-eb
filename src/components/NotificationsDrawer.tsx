@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { formatDateTime } from "@/lib/format";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Bell, Clock, AlertTriangle, Users, Send, CheckCircle, X, Inbox } from "lucide-react";
@@ -103,7 +104,7 @@ export function NotificationsDrawer() {
                     {!n.read && <div className="h-2 w-2 rounded-full bg-primary" />}
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{n.message}</p>
-                  <span className="text-[10px] text-muted-foreground">{new Date(n.timestamp).toLocaleString()}</span>
+                  <span className="text-[10px] text-muted-foreground">{formatDateTime(n.timestamp)}</span>
                 </div>
                 <button
                   className="h-6 w-6 rounded hover:bg-muted opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shrink-0"

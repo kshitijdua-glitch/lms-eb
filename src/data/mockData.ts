@@ -3,22 +3,22 @@ import { calculatePriority, defaultPriorityConfig } from "@/utils/priorityEngine
 
 // Teams
 export const teams: Team[] = [
-  { id: "team-1", name: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", agentCount: 5 },
-  { id: "team-2", name: "Mumbai Retail Lending", managerId: "mgr-2", managerName: "Anjali Kapoor", agentCount: 5 },
+  { id: "team-1", name: "Delhi NCR Team", managerId: "mgr-1", managerName: "Vikram Mehta", agentCount: 5 },
+  { id: "team-2", name: "Mumbai Team", managerId: "mgr-2", managerName: "Anjali Kapoor", agentCount: 5 },
 ];
 
 // Agents
 export const agents: Agent[] = [
-  { id: "agent-1", name: "Amit Verma", email: "amit.verma@rupeeq.com", phone: "9811204567", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-01-15", leadsAssigned: 120, leadsConverted: 28 },
-  { id: "agent-2", name: "Sneha Gupta", email: "sneha.gupta@rupeeq.com", phone: "9958317402", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-02-01", leadsAssigned: 95, leadsConverted: 22 },
-  { id: "agent-3", name: "Rahul Jain", email: "rahul.jain@rupeeq.com", phone: "8826450913", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-03-10", leadsAssigned: 80, leadsConverted: 15 },
-  { id: "agent-4", name: "Meera Patel", email: "meera.patel@rupeeq.com", phone: "9717086254", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-01-20", leadsAssigned: 110, leadsConverted: 30 },
-  { id: "agent-5", name: "Karan Singh", email: "karan.singh@rupeeq.com", phone: "7838291640", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "inactive", joinedAt: "2024-04-05", leadsAssigned: 45, leadsConverted: 8 },
-  { id: "agent-6", name: "Pooja Reddy", email: "pooja.reddy@rupeeq.com", phone: "9820563178", teamId: "team-2", teamName: "Mumbai Retail Lending", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-02-15", leadsAssigned: 100, leadsConverted: 25 },
-  { id: "agent-7", name: "Deepak Nair", email: "deepak.nair@rupeeq.com", phone: "9004718326", teamId: "team-2", teamName: "Mumbai Retail Lending", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-03-01", leadsAssigned: 88, leadsConverted: 20 },
-  { id: "agent-8", name: "Anita Desai", email: "anita.desai@rupeeq.com", phone: "8879340652", teamId: "team-2", teamName: "Mumbai Retail Lending", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-01-10", leadsAssigned: 130, leadsConverted: 35 },
-  { id: "agent-9", name: "Priya Sharma", email: "priya.sharma@rupeeq.com", phone: "9650127843", teamId: "team-1", teamName: "Delhi NCR Personal Loans", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2023-06-01", leadsAssigned: 50, leadsConverted: 12 },
-  { id: "agent-10", name: "Ravi Kumar", email: "ravi.kumar@rupeeq.com", phone: "9167284590", teamId: "team-2", teamName: "Mumbai Retail Lending", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2023-07-15", leadsAssigned: 60, leadsConverted: 15 },
+  { id: "agent-1", name: "Amit Verma", email: "amit.verma@rupeeq.com", phone: "9811204567", teamId: "team-1", teamName: "Delhi NCR Team", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-01-15", leadsAssigned: 120, leadsConverted: 28 },
+  { id: "agent-2", name: "Sneha Gupta", email: "sneha.gupta@rupeeq.com", phone: "9958317402", teamId: "team-1", teamName: "Delhi NCR Team", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-02-01", leadsAssigned: 95, leadsConverted: 22 },
+  { id: "agent-3", name: "Rahul Jain", email: "rahul.jain@rupeeq.com", phone: "8826450913", teamId: "team-1", teamName: "Delhi NCR Team", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-03-10", leadsAssigned: 80, leadsConverted: 15 },
+  { id: "agent-4", name: "Meera Patel", email: "meera.patel@rupeeq.com", phone: "9717086254", teamId: "team-1", teamName: "Delhi NCR Team", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2024-01-20", leadsAssigned: 110, leadsConverted: 30 },
+  { id: "agent-5", name: "Karan Singh", email: "karan.singh@rupeeq.com", phone: "7838291640", teamId: "team-1", teamName: "Delhi NCR Team", managerId: "mgr-1", managerName: "Vikram Mehta", status: "inactive", joinedAt: "2024-04-05", leadsAssigned: 45, leadsConverted: 8 },
+  { id: "agent-6", name: "Pooja Reddy", email: "pooja.reddy@rupeeq.com", phone: "9820563178", teamId: "team-2", teamName: "Mumbai Team", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-02-15", leadsAssigned: 100, leadsConverted: 25 },
+  { id: "agent-7", name: "Deepak Nair", email: "deepak.nair@rupeeq.com", phone: "9004718326", teamId: "team-2", teamName: "Mumbai Team", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-03-01", leadsAssigned: 88, leadsConverted: 20 },
+  { id: "agent-8", name: "Anita Desai", email: "anita.desai@rupeeq.com", phone: "8879340652", teamId: "team-2", teamName: "Mumbai Team", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2024-01-10", leadsAssigned: 130, leadsConverted: 35 },
+  { id: "agent-9", name: "Priya Sharma", email: "priya.sharma@rupeeq.com", phone: "9650127843", teamId: "team-1", teamName: "Delhi NCR Team", managerId: "mgr-1", managerName: "Vikram Mehta", status: "active", joinedAt: "2023-06-01", leadsAssigned: 50, leadsConverted: 12 },
+  { id: "agent-10", name: "Ravi Kumar", email: "ravi.kumar@rupeeq.com", phone: "9167284590", teamId: "team-2", teamName: "Mumbai Team", managerId: "mgr-2", managerName: "Anjali Kapoor", status: "active", joinedAt: "2023-07-15", leadsAssigned: 60, leadsConverted: 15 },
 ];
 
 // Lending Partners
@@ -464,12 +464,12 @@ export const mockNotifications: Notification[] = [
   { id: "n-13", type: "lead_expiry", title: "Team Leads Expiring", message: "3 team leads expiring within 48 hours", timestamp: daysAgo(0), read: false, scope: "team", teamId: "team-1", clickTarget: "/group-leads" },
   { id: "n-14", type: "stb_status_update", title: "STB Approved", message: "ICICI Bank approved loan for Fatima Begum — agent: Rahul Jain", timestamp: daysAgo(0), read: true, leadId: "lead-8", scope: "team", teamId: "team-1" },
   // Org / cluster-head-scoped
-  { id: "n-15", type: "agent_not_logged_in", title: "Agent Not Logged In", message: "Agent Ravi Kumar (Mumbai Retail Lending) has not logged in today", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/staff-management" },
-  { id: "n-16", type: "nc_escalation", title: "Team Missed F/U Threshold", message: "Delhi NCR Personal Loans has exceeded 10 missed follow-ups this week", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/org-follow-ups" },
+  { id: "n-15", type: "agent_not_logged_in", title: "Agent Not Logged In", message: "Agent Ravi Kumar (Mumbai Team) has not logged in today", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/staff-management" },
+  { id: "n-16", type: "nc_escalation", title: "Team Missed F/U Threshold", message: "Delhi NCR Team has exceeded 10 missed follow-ups this week", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/org-follow-ups" },
   { id: "n-17", type: "stb_status_update", title: "Group STB Update", message: "Bajaj Finserv declined loan for Manoj Tiwari — Manager: Vikram Mehta, Agent: Meera Patel", timestamp: daysAgo(0), read: false, leadId: "lead-15", scope: "org" },
   { id: "n-18", type: "lead_reassigned", title: "Override Confirmation", message: "You overrode a Closed/Lost disposition on lead Arjun Rao — lead moved to Contacted", timestamp: daysAgo(1), read: true, leadId: "lead-9", scope: "org" },
   { id: "n-19", type: "agent_not_logged_in", title: "Manager Not Logged In", message: "Manager Anjali Kapoor has not logged in today", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/staff-management" },
-  { id: "n-20", type: "nc_escalation", title: "Consent Risk Alert", message: "3 leads contacted without consent in Mumbai Retail Lending", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/audit-trail" },
+  { id: "n-20", type: "nc_escalation", title: "Consent Risk Alert", message: "3 leads contacted without consent in Mumbai Team", timestamp: daysAgo(0), read: false, scope: "org", clickTarget: "/audit-trail" },
   // Admin / data-admin-scoped
   { id: "n-21", type: "new_allocation", title: "Unallocated Pool Alert", message: "22 leads from Partner source remain unallocated for 48 hours", timestamp: daysAgo(0), read: false, scope: "admin", clickTarget: "/admin/allocation" },
   { id: "n-22", type: "stb_status_update", title: "Stale STB Pool", message: "5 STB submissions pending >7 days across organisation", timestamp: daysAgo(0), read: false, scope: "admin", clickTarget: "/admin/pools" },

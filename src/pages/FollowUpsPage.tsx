@@ -1,4 +1,5 @@
 import { leads, getLeadsForAgent, getDispositionLabel, getProductLabel } from "@/data/mockData";
+import { followUpTypeLabel } from "@/lib/format";
 import { useRole } from "@/contexts/RoleContext";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -102,16 +103,16 @@ const FollowUpsPage = () => {
               )}
             </div>
             <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
-              <span className="font-mono">{f.leadMobile}</span>
-              <span className="opacity-50">·</span>
+              <span className="tabular-nums">{f.leadMobile}</span>
+              <span className="opacity-50 hidden sm:inline">·</span>
               <Badge variant="outline" className="text-[10px] py-0">{getProductLabel(f.productType as any)}</Badge>
-              <span className="opacity-50">·</span>
-              <span className="capitalize">{f.type === "stb_follow_up" ? "Partner Follow-Up" : f.type.replace(/_/g, " ")}</span>
+              <span className="opacity-50 hidden sm:inline">·</span>
+              <span className="capitalize">{followUpTypeLabel(f.type)}</span>
             </div>
           </button>
 
           <div className="text-right shrink-0">
-            <div className="text-sm font-medium tabular-nums">{sched.toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
+            <div className="text-sm font-medium tabular-nums">{sched.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true }).replace(/\b(am|pm)\b/, m => m.toUpperCase())}</div>
             <div className="text-[10px] text-muted-foreground">scheduled</div>
           </div>
         </div>
@@ -119,7 +120,7 @@ const FollowUpsPage = () => {
         <div className="mt-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {days}d since alloc</span>
-            <span className="opacity-50">·</span>
+            <span className="opacity-50 hidden sm:inline">·</span>
             <span>Retry {f.retryCount}/5</span>
             {f.retryCount >= 5 && <Badge variant="destructive" className="text-[9px]">Manager review</Badge>}
           </div>

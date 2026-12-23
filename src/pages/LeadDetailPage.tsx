@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { formatDate, formatDateTime, leadCode, followUpTypeLabel } from "@/lib/format";
 import { leads, getLeadsForAgent, getDispositionLabel, getStageLabel, getProductLabel, dispositionGroups, lendingPartners, getAgentsForTeam, agents, teams } from "@/data/mockData";
 import { useRole } from "@/contexts/RoleContext";
 import { usePriorityConfig } from "@/contexts/PriorityConfigContext";
@@ -273,7 +274,7 @@ const LeadDetailPage = () => {
       notes: callNotes || undefined,
     });
     setShowCallLog(false);
-    toast.success("Call logged", { description: followUpAt ? `Follow-up scheduled for ${new Date(followUpAt).toLocaleString()}` : undefined });
+    toast.success("Call logged", { description: followUpAt ? `Follow-up scheduled for ${formatDateTime(followUpAt)}` : undefined });
     setCallOutcome(""); setCallDisposition(""); setCallNotes(""); setCallNextAction(""); setCallDuration("120"); setFollowUpDate(undefined); setFollowUpTime("");
   };
 
@@ -777,7 +778,7 @@ const LeadDetailPage = () => {
               </SoftPill>
             </div>
             <p className="text-xs text-foreground/80 mt-1">
-              Submitted to <strong>{lockState.submission.partnerName}</strong> on {new Date(lockState.submission.submittedAt).toLocaleDateString()}.
+              Submitted to <strong>{lockState.submission.partnerName}</strong> on {formatDate(lockState.submission.submittedAt)}.
               Profile, obligations, bank selection and resubmission are locked.
             </p>
             <p className="text-[11px] text-primary mt-1">Next: {lockState.allowedNextAction}</p>
@@ -841,7 +842,7 @@ const LeadDetailPage = () => {
                 </SelectContent>
               </Select>
             )}
-            <span className="text-xs text-muted-foreground ml-1">Lead ID: <span className="font-mono">{lead.id}</span></span>
+            <span className="text-xs text-muted-foreground ml-1">Lead ID: <span className="font-medium tabular-nums text-foreground/80">{leadCode(lead.id)}</span></span>
           </div>
         </div>
         {(role === "agent" || role === "manager" || role === "cluster_head") && (
@@ -851,7 +852,7 @@ const LeadDetailPage = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-12 gap-4 sm:gap-6 [&>*:nth-child(1)]:xl:col-span-4 [&>*:nth-child(2)]:xl:col-span-5 [&>*:nth-child(3)]:xl:col-span-3">
+      <div className="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-12 gap-4 sm:gap-6 [&>*:nth-child(1)]:2xl:col-span-4 [&>*:nth-child(2)]:2xl:col-span-5 [&>*:nth-child(3)]:xl:col-span-2 [&>*:nth-child(3)]:2xl:col-span-3">
         {/* Customer Profile */}
         <Card className="shadow-none">
           <CardHeader className="pb-3 border-b">
@@ -867,28 +868,28 @@ const LeadDetailPage = () => {
               const fields: [string, string, boolean][] = [
                 ["Mobile", lead.mobile, true],
                 ["PAN", lead.pan, false],
-                ["DOB", new Date(lead.dob).toLocaleDateString(), true],
+                ["DOB", formatDate(lead.dob), true],
                 ["City", lead.city, true],
                 ["State", lead.state, true],
                 ["PIN Code", lead.pinCode, true],
                 ["Company", lead.companyName, true],
                 ["Employment", lead.employmentType.replace(/_/g, " "), true],
-                ["Monthly Income", `₹${lead.monthlyIncome.toLocaleString()}`, true],
-                ["Obligation", `₹${lead.existingObligations.toLocaleString()}`, true],
+                ["Monthly Income", `₹${lead.monthlyIncome.toLocaleString("en-IN")}`, true],
+                ["Obligation", `₹${lead.existingObligations.toLocaleString("en-IN")}`, true],
                 ["FOIR", `${lead.foir}%`, true],
                 ["Product", getProductLabel(lead.productType), true],
-                ["Loan Amount", `₹${lead.loanAmount.toLocaleString()}`, true],
+                ["Loan Amount", `₹${lead.loanAmount.toLocaleString("en-IN")}`, true],
                 ["Days Since Alloc", `${daysSinceAlloc} days`, false],
               ];
               return (
                 <div className="divide-y divide-border/60">
                   {fields.map(([label, value, editable]) => (
-                    <div key={label} className="flex justify-between items-center px-5 py-3">
-                      <span className="text-muted-foreground text-sm">{label}</span>
+                    <div key={label} className="flex justify-between items-center gap-4 px-5 py-3">
+                      <span className="text-muted-foreground text-sm shrink-0">{label}</span>
                       {isEditing && editable ? (
                         <Input className="w-36 h-8 text-sm" defaultValue={value} />
                       ) : (
-                        <span className="font-medium text-sm text-foreground capitalize">{value}</span>
+                        <span className="font-medium text-sm text-foreground capitalize text-right min-w-0">{value}</span>
                       )}
                     </div>
                   ))}
@@ -937,7 +938,7 @@ const LeadDetailPage = () => {
                         <div className="min-w-0">
                           <div className="text-sm font-medium text-foreground">{loan.bankName} — {loan.loanType}</div>
                           <div className="text-xs text-muted-foreground mt-1">
-                            Outstanding: ₹{loan.outstandingAmount.toLocaleString()} · EMI: ₹{loan.emi.toLocaleString()} · {loan.tenure}mo
+                            Outstanding: ₹{loan.outstandingAmount.toLocaleString("en-IN")} · EMI: ₹{loan.emi.toLocaleString("en-IN")} · {loan.tenure}mo
                           </div>
                         </div>
                         <Button
@@ -1076,10 +1077,10 @@ const LeadDetailPage = () => {
                       </div>
                       <div className="flex items-center justify-between text-xs text-muted-foreground">
                         <span>{s.remarks || "—"}</span>
-                        <span>{new Date(s.submittedAt).toLocaleDateString()}</span>
+                        <span>{formatDate(s.submittedAt)}</span>
                       </div>
-                      {s.sanctionAmount && <div className="text-xs">Sanction: ₹{s.sanctionAmount.toLocaleString()}</div>}
-                      {s.disbursedAmount && <div className="text-xs text-success">Disbursed: ₹{s.disbursedAmount.toLocaleString()}</div>}
+                      {s.sanctionAmount && <div className="text-xs">Sanction: ₹{s.sanctionAmount.toLocaleString("en-IN")}</div>}
+                      {s.disbursedAmount && <div className="text-xs text-success">Disbursed: ₹{s.disbursedAmount.toLocaleString("en-IN")}</div>}
                     </div>
                   ))}
                 </div>
@@ -1113,7 +1114,7 @@ const LeadDetailPage = () => {
                 {(lead.notes || []).map(n => (
                   <div key={n.id} className="space-y-1">
                     <p className="text-sm font-medium text-foreground">{n.text}</p>
-                    <p className="text-xs text-muted-foreground">{n.agentName} · {new Date(n.createdAt).toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{n.agentName} · {formatDateTime(n.createdAt)}</p>
                   </div>
                 ))}
               </div>
@@ -1197,9 +1198,9 @@ const LeadDetailPage = () => {
                           return <>
                             <div className="flex items-center gap-2 flex-wrap">
                               <SoftPill tone="pending">Follow-up</SoftPill>
-                              <span className="text-sm font-semibold text-foreground capitalize">{fu.type.replace(/_/g, " ")}</span>
+                              <span className="text-sm font-semibold text-foreground capitalize">{followUpTypeLabel(fu.type)}</span>
                             </div>
-                            <p className="text-sm text-muted-foreground mt-1">Scheduled for {new Date(fu.scheduledAt).toLocaleString()}</p>
+                            <p className="text-sm text-muted-foreground mt-1">Scheduled for {formatDateTime(fu.scheduledAt)}</p>
                           </>;
                         })()}
                         {ev.type === "stb" && (() => {
@@ -1254,7 +1255,7 @@ const LeadDetailPage = () => {
                         })()}
                         {ev.type === "note" && <SoftPill tone="completed">Completed</SoftPill>}
                         <div className="text-xs text-muted-foreground tabular-nums">
-                          {new Date(ev.timestamp).toLocaleString()}
+                          {formatDateTime(ev.timestamp)}
                         </div>
                       </div>
                     </div>
@@ -1279,7 +1280,7 @@ const LeadDetailPage = () => {
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">{cl.notes || getDispositionLabel(cl.disposition)}</p>
                     </div>
-                    <div className="text-xs text-muted-foreground tabular-nums shrink-0">{new Date(cl.timestamp).toLocaleString()}</div>
+                    <div className="text-xs text-muted-foreground tabular-nums shrink-0">{formatDateTime(cl.timestamp)}</div>
                   </div>
                 ))}
                 {lead.callLogs.length === 0 && (
@@ -1297,9 +1298,9 @@ const LeadDetailPage = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <SoftPill tone="pending">Follow-up</SoftPill>
-                        <span className="text-sm font-semibold capitalize">{fu.type.replace(/_/g, " ")}</span>
+                        <span className="text-sm font-semibold capitalize">{followUpTypeLabel(fu.type)}</span>
                       </div>
-                      <p className="text-sm text-muted-foreground mt-1">{new Date(fu.scheduledAt).toLocaleString()}</p>
+                      <p className="text-sm text-muted-foreground mt-1">{formatDateTime(fu.scheduledAt)}</p>
                     </div>
                     <SoftPill tone={fu.status === "completed" ? "completed" : fu.status === "missed" ? "missed" : "pending"}>
                       {fu.status.charAt(0).toUpperCase() + fu.status.slice(1)}
@@ -1325,7 +1326,7 @@ const LeadDetailPage = () => {
                           <span className="text-sm font-semibold">{s.partnerName}</span>
                         </div>
                         <p className="text-sm text-muted-foreground mt-1">
-                          Submitted {new Date(s.submittedAt).toLocaleDateString()}
+                          Submitted {formatDate(s.submittedAt)}
                           {s.applicationRef ? ` · Ref ${s.applicationRef}` : ""}
                         </p>
                       </div>
@@ -1582,7 +1583,7 @@ const LeadDetailPage = () => {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs flex items-center gap-1.5 text-muted-foreground"><IndianRupee className="h-3 w-3" /> Loan Amount</Label>
-                  <span className="text-sm font-semibold tabular-nums">₹{(parseFloat(emiAmount) || 0).toLocaleString()}</span>
+                  <span className="text-sm font-semibold tabular-nums">₹{(parseFloat(emiAmount) || 0).toLocaleString("en-IN")}</span>
                 </div>
                 <Input type="number" value={emiAmount} onChange={e => setEmiAmount(e.target.value)} className="h-9 text-sm" />
                 <Slider value={[parseFloat(emiAmount) || 0]} min={50000} max={10000000} step={10000} onValueChange={(v) => setEmiAmount(String(v[0]))} />
@@ -1614,21 +1615,21 @@ const LeadDetailPage = () => {
             <div className="md:col-span-3 p-6 space-y-4">
               <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
                 <div className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">Monthly EMI</div>
-                <div className="text-3xl font-bold text-primary tabular-nums mt-1">₹{emiCalc.emi.toLocaleString()}</div>
+                <div className="text-3xl font-bold text-primary tabular-nums mt-1">₹{emiCalc.emi.toLocaleString("en-IN")}</div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-lg border border-border p-3">
                   <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">Principal</div>
-                  <div className="text-sm font-semibold tabular-nums mt-0.5">₹{(parseFloat(emiAmount) || 0).toLocaleString()}</div>
+                  <div className="text-sm font-semibold tabular-nums mt-0.5">₹{(parseFloat(emiAmount) || 0).toLocaleString("en-IN")}</div>
                 </div>
                 <div className="rounded-lg border border-border p-3">
                   <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">Total Interest</div>
-                  <div className="text-sm font-semibold tabular-nums mt-0.5 text-amber-600">₹{emiCalc.totalInterest.toLocaleString()}</div>
+                  <div className="text-sm font-semibold tabular-nums mt-0.5 text-amber-600">₹{emiCalc.totalInterest.toLocaleString("en-IN")}</div>
                 </div>
                 <div className="rounded-lg border border-border p-3 col-span-2">
                   <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">Total Payment</div>
-                  <div className="text-sm font-semibold tabular-nums mt-0.5">₹{emiCalc.totalPayment.toLocaleString()}</div>
+                  <div className="text-sm font-semibold tabular-nums mt-0.5">₹{emiCalc.totalPayment.toLocaleString("en-IN")}</div>
                 </div>
               </div>
 
@@ -1655,7 +1656,7 @@ const LeadDetailPage = () => {
                       <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} tickFormatter={(v) => v >= 100000 ? `₹${(v / 100000).toFixed(1)}L` : `₹${(v / 1000).toFixed(0)}K`} width={50} />
                       <RTooltip
                         contentStyle={{ fontSize: 11, borderRadius: 8, border: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}
-                        formatter={(val: number, name: string) => [`₹${val.toLocaleString()}`, name === "balance" ? "Balance" : name]}
+                        formatter={(val: number, name: string) => [`₹${val.toLocaleString("en-IN")}`, name === "balance" ? "Balance" : name]}
                         labelFormatter={(l) => `Month ${l}`}
                       />
                       <Area type="monotone" dataKey="balance" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#balanceGrad)" />

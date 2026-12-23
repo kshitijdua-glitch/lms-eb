@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { formatDate } from "@/lib/format";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -89,7 +90,7 @@ export function PartnerSubmissionsBoard({ scope, title, subtitle, tableId }: Pro
     { id: "product", label: "Product", render: s => <Badge variant="outline" className="text-xs">{getProductLabel(s.productType as never)}</Badge> },
     { id: "partner", label: "Partner", render: s => <span className="text-sm">{s.partnerName}</span> },
     { id: "ref", label: "Ref", defaultVisible: false, render: s => <span className="text-xs text-muted-foreground">{s.applicationRef ?? "—"}</span> },
-    { id: "submitted", label: "Submitted", render: s => <span className="text-sm text-muted-foreground">{new Date(s.submittedAt).toLocaleDateString()}</span> },
+    { id: "submitted", label: "Submitted", render: s => <span className="text-sm text-muted-foreground">{formatDate(s.submittedAt)}</span> },
     { id: "days", label: "TAT", render: s => <span className="text-sm tabular-nums">{Math.floor((Date.now() - new Date(s.submittedAt).getTime()) / 86400000)}d</span> },
     {
       id: "status",

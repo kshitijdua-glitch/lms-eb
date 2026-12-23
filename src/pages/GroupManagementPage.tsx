@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { formatDateTime } from "@/lib/format";
 import { useNavigate } from "react-router-dom";
 import { leads, agents, teams, getLeadsForTeam, getAgentsForTeam } from "@/data/mockData";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -186,7 +187,7 @@ const GroupManagementPage = () => {
                 {(agentNotes[selectedAgent || ""] || []).map(n => (
                   <div key={n.id} className="p-2 rounded border text-xs">
                     <p>{n.text}</p>
-                    <span className="text-[10px] text-muted-foreground">{new Date(n.createdAt).toLocaleString()} · Manager</span>
+                    <span className="text-[10px] text-muted-foreground">{formatDateTime(n.createdAt)} · Manager</span>
                   </div>
                 ))}
                 {(agentNotes[selectedAgent || ""] || []).length === 0 && <p className="text-xs text-muted-foreground">No notes yet</p>}

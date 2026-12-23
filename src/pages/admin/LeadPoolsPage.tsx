@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatDate } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -81,7 +82,7 @@ const LeadPoolsPage = () => {
     )},
     { id: "source", label: "Source", render: (b) => <Badge variant="outline" className="text-[10px]">{b.source}</Badge> },
     { id: "product", label: "Product", render: (b) => <span className="text-sm">{b.product}</span> },
-    { id: "uploadDate", label: "Upload Date", render: (b) => <span className="text-sm text-muted-foreground">{b.uploadDate}</span> },
+    { id: "uploadDate", label: "Upload Date", render: (b) => <span className="text-sm text-muted-foreground">{formatDate(b.uploadDate)}</span> },
     { id: "total", label: "Total", headerClassName: "text-right", render: (b) => <span className="text-right block">{b.total}</span> },
     { id: "valid", label: "Valid", headerClassName: "text-right", render: (b) => <span className="text-right text-green-600 block">{b.valid}</span> },
     { id: "rejected", label: "Rejected", headerClassName: "text-right", render: (b) => <span className="text-right text-red-600 block">{b.rejected}</span> },

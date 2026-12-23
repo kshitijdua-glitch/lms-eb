@@ -10,7 +10,7 @@ import type { Lead } from "@/types/lms";
  * notifies React subscribers.
  */
 
-const STORAGE_KEY = "lms.demo.leads.v3";
+const STORAGE_KEY = "lms.demo.leads.v4";
 
 export interface LmsSnapshot {
   leads: Lead[];

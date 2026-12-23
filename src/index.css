@@ -22,12 +22,12 @@
     --secondary-foreground: 196 34% 15%;
 
     --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted-foreground: 205 14% 40%;
 
     --accent: 266 100% 96%;
     --accent-foreground: 261 62% 35%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 214 32% 91%;
@@ -45,11 +45,11 @@
     --sidebar-border: 214 32% 91%;
     --sidebar-ring: 261 62% 41%;
 
-    --success: 160 84% 39%;
+    --success: 160 84% 29%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
+    --warning: 28 92% 40%;
     --warning-foreground: 0 0% 100%;
-    --info: 217 91% 60%;
+    --info: 217 85% 48%;
     --info-foreground: 0 0% 100%;
   }
 

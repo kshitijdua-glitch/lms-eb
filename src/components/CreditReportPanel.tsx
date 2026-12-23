@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { formatDateTime } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -74,7 +75,7 @@ export function CreditReportPanel({ report, loading, onFetch, canFetch, errorMes
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" /> {errorMessage}
               </div>
             )}
-            <Button className="w-full h-10" onClick={onFetch} disabled={!canFetch} aria-label="Fetch credit report">
+            <Button className="w-full h-auto min-h-10 whitespace-normal px-3 py-2" onClick={onFetch} disabled={!canFetch} aria-label="Fetch credit report">
               <Shield className="h-4 w-4 mr-1.5" /> Fetch Credit Report
             </Button>
             {!canFetch && <p className="text-[11px] text-muted-foreground">Your role cannot initiate bureau enquiries.</p>}
@@ -153,7 +154,7 @@ export function CreditReportPanel({ report, loading, onFetch, canFetch, errorMes
                   <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                   {report.bureau}
                 </div>
-                <div>Ref {report.referenceId} · {new Date(report.pulledAt).toLocaleString()}</div>
+                <div>Ref {report.referenceId} · {formatDateTime(report.pulledAt)}</div>
               </div>
               <Tooltip>
                 <TooltipTrigger asChild>

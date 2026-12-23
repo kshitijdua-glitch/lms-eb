@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { formatDateTime } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -480,7 +481,7 @@ const MISExportPage = () => {
                 <li key={`${h.id}-${i}`} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-3 text-xs">
                   <span className="font-medium">{h.label}</span>
                   <span className="text-muted-foreground">
-                    {h.rows} rows · {h.actor} · {new Date(h.at).toLocaleString()}
+                    {h.rows} rows · {h.actor} · {formatDateTime(h.at)}
                     {h.reason ? ` · ${h.reason}` : ""}
                   </span>
                 </li>

@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { formatDateTime } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -48,7 +49,7 @@ const AuditTrailPage = () => {
   }, [search, actionFilter, roleFilter]);
 
   const columns: ColumnDef<AuditEntry>[] = [
-    { id: "timestamp", label: "Timestamp", render: (e) => <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(e.timestamp).toLocaleString()}</span> },
+    { id: "timestamp", label: "Timestamp", render: (e) => <span className="text-xs text-muted-foreground whitespace-nowrap">{formatDateTime(e.timestamp)}</span> },
     { id: "actor", label: "Actor", render: (e) => <span className="font-medium text-sm">{e.actor}</span> },
     { id: "role", label: "Role", render: (e) => (
       <Badge variant={e.actorRole === "cluster_head" ? "default" : e.actorRole === "manager" ? "default" : "secondary"} className="text-[10px]">{actionLabel(e.actorRole)}</Badge>

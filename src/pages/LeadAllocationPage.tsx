@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { formatDate } from "@/lib/format";
 import { agents, teams } from "@/data/mockData";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -165,7 +166,7 @@ const LeadAllocationPage = () => {
   const columns: ColumnDef<BatchRow>[] = [
     { id: "batchName", label: "Batch Name", render: (b) => <span className="font-medium">{b.batchName}</span> },
     { id: "fileName", label: "File", render: (b) => <span className="text-xs text-muted-foreground">{b.fileName}</span> },
-    { id: "uploadDate", label: "Upload Date", render: (b) => <span className="text-sm text-muted-foreground">{b.uploadDate}</span> },
+    { id: "uploadDate", label: "Upload Date", render: (b) => <span className="text-sm text-muted-foreground">{formatDate(b.uploadDate)}</span> },
     { id: "source", label: "Source", render: (b) => <Badge variant="outline" className="text-xs">{b.source}</Badge> },
     { id: "product", label: "Product", render: (b) => <Badge variant="outline" className="text-xs">{b.product}</Badge> },
     { id: "count", label: "Leads", headerClassName: "text-right", render: (b) => <span className="text-right font-medium block">{b.count}</span> },

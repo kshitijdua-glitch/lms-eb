@@ -94,7 +94,7 @@ export function AppSidebar() {
         )}
         {!collapsed && (
           <Select value={role} onValueChange={handleRoleChange}>
-            <SelectTrigger className="w-full bg-sidebar-accent text-sidebar-foreground border-sidebar-border text-xs">
+            <SelectTrigger className="w-full h-9 bg-background text-sidebar-foreground border-sidebar-border text-sm font-medium">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
